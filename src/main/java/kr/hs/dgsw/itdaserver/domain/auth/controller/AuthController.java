@@ -1,0 +1,24 @@
+package kr.hs.dgsw.itdaserver.domain.auth.controller;
+
+import jakarta.validation.Valid;
+import kr.hs.dgsw.itdaserver.domain.auth.dto.request.SignupRequest;
+import kr.hs.dgsw.itdaserver.domain.auth.service.AuthService;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+public class AuthController {
+    private final AuthService authService;
+
+    AuthController(AuthService authService) {
+        this.authService = authService;
+    }
+
+    @PostMapping("/auth/signup")
+    public String signup(
+            @RequestBody
+            @Valid
+            SignupRequest request
+    ) {
+        return authService.signup(request);
+    }
+}
