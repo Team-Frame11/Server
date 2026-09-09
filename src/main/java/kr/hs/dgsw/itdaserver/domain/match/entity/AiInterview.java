@@ -1,8 +1,8 @@
 package kr.hs.dgsw.itdaserver.domain.match.entity;
 
+import kr.hs.dgsw.itdaserver.domain.user.entity.User;
 import jakarta.persistence.*;
 import lombok.*;
-import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "ai_interview")
@@ -16,8 +16,9 @@ public class AiInterview {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "user_id", nullable = false)
-    private Long userId;
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id", nullable = false)
+    private User user;
 
     @Column(nullable = false)
     private Boolean isPassed;
@@ -35,5 +36,11 @@ public class AiInterview {
     private Integer recommendedBarking;
 
     @Column(nullable = false)
-    private Integer recommendedHumanFriendly;
+    private Integer recommendedEnergy;
+
+    @Column(nullable = false)
+    private Integer recommendedTrainability;
+
+    @Column(nullable = false)
+    private Integer recommendedSociability;
 }

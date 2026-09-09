@@ -33,16 +33,18 @@ public class BreedDataLoader {
             while ((line = br.readLine()) != null) {
                 String[] data = line.split(",");
                 Breed breed = Breed.builder()
-                        .nameEn(data[0])
-                        .nameKo(data[1])
-                        .maxWeight(Float.parseFloat(data[2]))
-                        .shedding(Integer.parseInt(data[3]))
-                        .playfulness(Integer.parseInt(data[4]))
-                        .barking(Integer.parseInt(data[5]))
-                        .childFriendly(Integer.parseInt(data[6]))
-                        .petFriendly(Integer.parseInt(data[7]))
-                        .humanFriendly(Integer.parseInt(data[8]))
+                        .nameEn(data[0].trim())
+                        .nameKo(data[1].trim())
+                        .goodWithChildren(Integer.parseInt(data[2]))
+                        .goodWithOtherDogs(Integer.parseInt(data[3]))
+                        .shedding(Integer.parseInt(data[4]))
+                        .goodWithStrangers(Integer.parseInt(data[5]))
+                        .playfulness(Integer.parseInt(data[6]))
+                        .trainability(Integer.parseInt(data[7]))
+                        .energy(Integer.parseInt(data[8]))
+                        .barking(Integer.parseInt(data[9]))
                         .build();
+
                 breedRepository.save(breed);
             }
 

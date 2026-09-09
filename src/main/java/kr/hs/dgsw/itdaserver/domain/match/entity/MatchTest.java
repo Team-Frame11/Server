@@ -1,6 +1,7 @@
 package kr.hs.dgsw.itdaserver.domain.match.entity;
 
 import jakarta.persistence.*;
+import kr.hs.dgsw.itdaserver.domain.user.entity.User;
 import lombok.*;
 
 @Entity
@@ -15,8 +16,9 @@ public class MatchTest {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "user_id", nullable = false)
-    private Long userId;
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id", nullable = false)
+    private User user;
 
     @Column(nullable = false)
     private Boolean isPassed;

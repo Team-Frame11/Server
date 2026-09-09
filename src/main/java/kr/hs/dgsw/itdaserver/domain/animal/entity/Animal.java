@@ -43,7 +43,7 @@ public class Animal {
     private Integer age;
 
     @Column(nullable = false)
-    private Float weight;
+    private Double weight;
 
     @Column(nullable = false)
     private Boolean neutering;

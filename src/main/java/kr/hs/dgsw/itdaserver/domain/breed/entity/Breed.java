@@ -22,23 +22,26 @@ public class Breed {
     private String nameKo;
 
     @Column(nullable = false)
-    private Float maxWeight;
+    private Integer goodWithChildren;
+
+    @Column(nullable = false)
+    private Integer goodWithOtherDogs;
 
     @Column(nullable = false)
     private Integer shedding;
 
     @Column(nullable = false)
+    private Integer goodWithStrangers;
+
+    @Column(nullable = false)
     private Integer playfulness;
 
     @Column(nullable = false)
+    private Integer trainability;
+
+    @Column(nullable = false)
+    private Integer energy;
+
+    @Column(nullable = false)
     private Integer barking;
-
-    @Column(nullable = false)
-    private Integer childFriendly;
-
-    @Column(nullable = false)
-    private Integer petFriendly;
-
-    @Column(nullable = false)
-    private Integer humanFriendly;
 }
