@@ -1,7 +1,6 @@
 package kr.hs.dgsw.itdaserver.domain.animal.entity;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Embeddable;
+import jakarta.persistence.*;
 import lombok.*;
 
 @Embeddable
@@ -11,7 +10,15 @@ import lombok.*;
 @Builder
 public class RescueInfo {
 
-    @Column(nullable = false, unique = true)
+    @Id
+    private Long id;
+
+    @OneToOne(fetch = FetchType.LAZY)
+    @MapsId
+    @JoinColumn(name = "animal_id")
+    private Animal animal;
+
+    @Column(nullable = false)
     private String noticeNumber;
 
     @Column(nullable = false)
