@@ -1,3 +1,13 @@
 spring:
   application:
     name: itda-server
+  datasource:
+    url: jdbc:postgresql://localhost:5432/itda
+    username: dgesw05
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: true
+  flyway:
+    enabled: true
