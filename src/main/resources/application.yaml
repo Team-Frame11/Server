@@ -1,11 +1,11 @@
 spring:
   datasource:
-    url: ${DB_URL:jdbc:postgresql://localhost:5432/itda}
-    username: ${DB_USERNAME:itda}
-    password: ${DB_PASSWORD:itda-local}
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
   jpa:
     hibernate:
-      ddl-auto: create
+      ddl-auto: update
     open-in-view: false
   flyway:
     enabled: true
