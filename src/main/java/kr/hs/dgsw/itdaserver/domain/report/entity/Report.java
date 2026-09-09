@@ -1,6 +1,7 @@
 package kr.hs.dgsw.itdaserver.domain.report.entity;
 
 import jakarta.persistence.*;
+import kr.hs.dgsw.itdaserver.domain.user.entity.User;
 import lombok.*;
 import java.time.LocalDate;
 
@@ -14,8 +15,9 @@ public class Report {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "user_id", nullable = false)
-    private Long userId;
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id", nullable = false)
+    private User user;
 
     @Column(nullable = false)
     private String type;
