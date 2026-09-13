@@ -6,8 +6,10 @@ import kr.hs.dgsw.itdaserver.global.crawl.dto.AnimalListItem;
 import kr.hs.dgsw.itdaserver.global.crawl.dto.ShelterAnimalDetail;
 import kr.hs.dgsw.itdaserver.global.crawl.entity.Animal;
 import kr.hs.dgsw.itdaserver.global.crawl.entity.Health;
+import kr.hs.dgsw.itdaserver.global.crawl.entity.RescueInfo;
 import kr.hs.dgsw.itdaserver.global.crawl.repository.AnimalRepository;
 import kr.hs.dgsw.itdaserver.global.crawl.repository.HealthRepository;
+import kr.hs.dgsw.itdaserver.global.crawl.repository.RescueInfoRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import tools.jackson.core.type.TypeReference;
@@ -28,6 +30,7 @@ public class HealthService {
 
     private final HealthRepository healthRepository;
     private final AnimalRepository animalRepository;
+    private final RescueInfoRepository rescueInfoRepository;
 
     public void saveHealth() throws Exception{
 
@@ -53,36 +56,43 @@ public class HealthService {
         List<AnimalListItem> animalListItemList = objectMapper.readValue(
                 listResponse.body(), new TypeReference<List<AnimalListItem>>() {});
 
-        Long a = 1L;
         for(AnimalListItem item : animalListItemList){
-
-            String encodeId = URLEncoder.encode(item.notifynumber, StandardCharsets.UTF_8);
-            String detailUrl = "https://pawinhand.net/bridge/shelter/animal/" + encodeId;
-
-            HttpRequest detailrequest = HttpRequest.newBuilder()
-                    .uri(URI.create(detailUrl))
-                    .header("User-Agent", "Mozilla/5.0")
-                    .GET()
-                    .build();
-
-            HttpResponse<String> detailResponse = client.send(detailrequest, HttpResponse.BodyHandlers.ofString());
-            ShelterAnimalDetail detail = objectMapper.readValue(detailResponse.body(), ShelterAnimalDetail.class);
-
-            Animal animal = animalRepository.findById(a)
-                    .orElseThrow();
-            a++;
-            Health health = Health.builder()
-                    .heart(detail.heartworm)
-                    .parvo(detail.parvo)
-                    .canine(detail.measles)
-                    .corona(detail.corona)
-                    .animal(animal)
-                    .build();
-
-            healthRepository.save(health);
-
-            Thread.sleep(300);
-
+            saveIfNew(item, client, objectMapper);
         }
+    }
+
+    private void saveIfNew(AnimalListItem item, HttpClient client, ObjectMapper objectMapper) throws Exception {
+        RescueInfo rescueInfo = rescueInfoRepository.findByNumber(item.notifynumber)
+                .orElseThrow();
+        Animal animal = animalRepository.findByRescueInfo(rescueInfo)
+                .orElseThrow();
+
+        if (healthRepository.findByAnimal(animal).isPresent()){
+            return;
+        }
+
+        String encodeId = URLEncoder.encode(item.notifynumber, StandardCharsets.UTF_8);
+        String detailUrl = "https://pawinhand.net/bridge/shelter/animal/" + encodeId;
+
+        HttpRequest detailrequest = HttpRequest.newBuilder()
+                .uri(URI.create(detailUrl))
+                .header("User-Agent", "Mozilla/5.0")
+                .GET()
+                .build();
+
+        HttpResponse<String> detailResponse = client.send(detailrequest, HttpResponse.BodyHandlers.ofString());
+        ShelterAnimalDetail detail = objectMapper.readValue(detailResponse.body(), ShelterAnimalDetail.class);
+
+        Health health = Health.builder()
+                .heart(detail.heartworm)
+                .parvo(detail.parvo)
+                .canine(detail.measles)
+                .corona(detail.corona)
+                .animal(animal)
+                .build();
+
+        healthRepository.save(health);
+
+        Thread.sleep(300);
     }
 }

@@ -121,7 +121,7 @@ public class RescueAnimalService {
                         .parvo(hasParvo)
                         .heart(hasHeartworm)
                         .corona(hasCorona)
-                        .canine(hasCorona)
+                        .canine(hasHong)
                         .animal(animal)
                         .build();
 

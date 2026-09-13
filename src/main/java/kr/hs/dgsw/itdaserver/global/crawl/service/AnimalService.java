@@ -53,48 +53,54 @@ public class AnimalService {
                 listResponse.body(), new TypeReference<List<AnimalListItem>>() {});
 
         for (AnimalListItem item : animalListItemList){
-            String encodeId = URLEncoder.encode(item.notifynumber, StandardCharsets.UTF_8);
-            String detailURI = "https://pawinhand.net/bridge/animal/" + encodeId;
-
-            HttpRequest detailRequest = HttpRequest.newBuilder()
-                    .uri(URI.create(detailURI))
-                    .header("User-Agent", "Mozilla/5.0")
-                    .GET()
-                    .build();
-
-            HttpResponse<String> detailResponse = client.send(detailRequest, HttpResponse.BodyHandlers.ofString());
-            AnimalDetail detail = mapper.readValue(detailResponse.body(), AnimalDetail.class);
-
-            String weightOnly = detail.weight.replace("(Kg)", "").trim();
-            Float weight = Float.parseFloat(weightOnly);
-            Boolean neutering = "Y".equals(detail.neutering);
-
-            RescueInfo rescueInfo = RescueInfo.builder()
-                    .location(detail.location)
-                    .organ(detail.organ)
-                    .centernumber(detail.centernumber)
-                    .number(detail.number)
-                    .center(detail.center)
-                    .build();
-
-            Animal animal = Animal.builder()
-                    .photourl(detail.photourl)
-                    .gender(detail.gender)
-                    .age(detail.age)
-                    .color(detail.color)
-                    .breed(detail.breed)
-                    .weight(weight)
-                    .neutering(neutering)
-                    .rescueInfo(rescueInfo)
-                    .build();
-
-
-
-            System.out.println(animal.getBreed() + " / " + animal.getWeight() + " / " + animal.getNeutering());
-
-            rescueInfoRepository.save(rescueInfo);
-            animalRepository.save(animal);
-            Thread.sleep(300);
+            saveIfNew(item, client, mapper);
         }
+    }
+
+    private void saveIfNew(AnimalListItem item, HttpClient client, ObjectMapper mapper) throws Exception {
+        if (rescueInfoRepository.findByNumber(item.notifynumber).isPresent()){
+            return;
+        }
+
+        String encodeId = URLEncoder.encode(item.notifynumber, StandardCharsets.UTF_8);
+        String detailURI = "https://pawinhand.net/bridge/animal/" + encodeId;
+
+        HttpRequest detailRequest = HttpRequest.newBuilder()
+                .uri(URI.create(detailURI))
+                .header("User-Agent", "Mozilla/5.0")
+                .GET()
+                .build();
+
+        HttpResponse<String> detailResponse = client.send(detailRequest, HttpResponse.BodyHandlers.ofString());
+        AnimalDetail detail = mapper.readValue(detailResponse.body(), AnimalDetail.class);
+
+        String weightOnly = detail.weight.replace("(Kg)", "").trim();
+        Float weight = Float.parseFloat(weightOnly);
+        Boolean neutering = "Y".equals(detail.neutering);
+
+        RescueInfo rescueInfo = RescueInfo.builder()
+                .location(detail.location)
+                .organ(detail.organ)
+                .centernumber(detail.centernumber)
+                .number(detail.number)
+                .center(detail.center)
+                .build();
+
+        Animal animal = Animal.builder()
+                .photourl(detail.photourl)
+                .gender(detail.gender)
+                .age(detail.age)
+                .color(detail.color)
+                .breed(detail.breed)
+                .weight(weight)
+                .neutering(neutering)
+                .rescueInfo(rescueInfo)
+                .build();
+
+        System.out.println(animal.getBreed() + " / " + animal.getWeight() + " / " + animal.getNeutering());
+
+        rescueInfoRepository.save(rescueInfo);
+        animalRepository.save(animal);
+        Thread.sleep(300);
     }
 }
