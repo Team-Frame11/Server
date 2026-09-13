@@ -4,8 +4,10 @@ package kr.hs.dgsw.itdaserver.global.crawl.service;
 import kr.hs.dgsw.itdaserver.global.crawl.dto.RescueAnimalItem;
 import kr.hs.dgsw.itdaserver.global.crawl.dto.RescueAnimalResult;
 import kr.hs.dgsw.itdaserver.global.crawl.entity.Animal;
+import kr.hs.dgsw.itdaserver.global.crawl.entity.Health;
 import kr.hs.dgsw.itdaserver.global.crawl.entity.RescueInfo;
 import kr.hs.dgsw.itdaserver.global.crawl.repository.AnimalRepository;
+import kr.hs.dgsw.itdaserver.global.crawl.repository.HealthRepository;
 import kr.hs.dgsw.itdaserver.global.crawl.repository.RescueInfoRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -21,6 +23,7 @@ import java.net.http.HttpResponse;
 public class RescueAnimalService {
 
     private final AnimalRepository animalRepository;
+    private final HealthRepository healthRepository;
     private final ObjectMapper objectMapper;
     String serviceKey = "ZOKEUQnZgTkQrP3k4UDFal4%2FKNjEqn65q2vM7G18%2BaQ1h5UHXXCwnGp2zTor0FCb9PBY4e%2FZFSEKljjIpBzs5g%3D%3D";
 
@@ -102,10 +105,30 @@ public class RescueAnimalService {
                 .rescueInfo(rescueInfo)
                 .build();
 
+        String hasHeartworm = "미접종";
+        String hasParvo = "미접종";
+        String hasCorona  = "미접종";
+        String hasHong = "미접종";
+
+        if (item.healthChk != null) {
+            hasHeartworm = item.healthChk.contains("사상충") ? "접종" : "미정종";
+            hasParvo = item.healthChk.contains("파보") ? "접종" : "미정종";
+            hasCorona = item.healthChk.contains("코로나") ? "접종" : "미정종";
+            hasHong = item.healthChk.contains("홍역") ? "접종" : "미정종";
+        }
+
+        Health health = Health.builder()
+                        .parvo(hasParvo)
+                        .heart(hasHeartworm)
+                        .corona(hasCorona)
+                        .canine(hasCorona)
+                        .animal(animal)
+                        .build();
 
         System.out.println(item);
         rescueInfoRepository.save(rescueInfo);
         animalRepository.save(animal);
+        healthRepository.save(health);
 
     }
 }

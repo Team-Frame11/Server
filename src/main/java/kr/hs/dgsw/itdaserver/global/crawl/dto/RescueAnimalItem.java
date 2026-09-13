@@ -21,5 +21,6 @@ public class RescueAnimalItem {
     @JsonProperty("orgNm") public String orgNm;
     @JsonProperty("processState") public String processState;
     @JsonProperty("happenPlace") public String happenPlace;
+    @JsonProperty("healthChk") public String healthChk;
 }
 

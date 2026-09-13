@@ -41,4 +41,6 @@ public class AnimalDetail {
 
     @JsonProperty("shelter_tel")
     public String centernumber;
+
+
 }

@@ -4,6 +4,7 @@ package kr.hs.dgsw.itdaserver.global.crawl.service;
 import kr.hs.dgsw.itdaserver.global.crawl.dto.AnimalDetail;
 import kr.hs.dgsw.itdaserver.global.crawl.dto.AnimalListItem;
 import kr.hs.dgsw.itdaserver.global.crawl.entity.Animal;
+import kr.hs.dgsw.itdaserver.global.crawl.entity.Health;
 import kr.hs.dgsw.itdaserver.global.crawl.entity.RescueInfo;
 import kr.hs.dgsw.itdaserver.global.crawl.repository.AnimalRepository;
 import kr.hs.dgsw.itdaserver.global.crawl.repository.RescueInfoRepository;
