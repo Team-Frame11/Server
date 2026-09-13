@@ -9,6 +9,7 @@ import kr.hs.dgsw.itdaserver.global.crawl.entity.RescueInfo;
 import kr.hs.dgsw.itdaserver.global.crawl.repository.AnimalRepository;
 import kr.hs.dgsw.itdaserver.global.crawl.repository.RescueInfoRepository;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.ObjectMapper;
@@ -23,6 +24,7 @@ import java.util.List;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class AnimalService {
 
     private final AnimalRepository animalRepository;
@@ -53,7 +55,12 @@ public class AnimalService {
                 listResponse.body(), new TypeReference<List<AnimalListItem>>() {});
 
         for (AnimalListItem item : animalListItemList){
-            saveIfNew(item, client, mapper);
+            try{
+                saveIfNew(item, client, mapper);
+            } catch (Exception e){
+                log.error("동물 저장 실패 - notifynumber: {} 사유: {}", item.notifynumber, e.getMessage());
+            }
+
         }
     }
 
@@ -72,8 +79,17 @@ public class AnimalService {
                 .build();
 
         HttpResponse<String> detailResponse = client.send(detailRequest, HttpResponse.BodyHandlers.ofString());
+        if(detailResponse.statusCode() != 200){
+            log.warn("상세 정보 요청 실패 - notifynumber: {}, statusCode: {}", item.notifynumber, detailResponse.statusCode());
+            return;
+        }
         AnimalDetail detail = mapper.readValue(detailResponse.body(), AnimalDetail.class);
 
+
+        if(detail.weight == null){
+            log.warn("체중 정보 없음 - {}", item.notifynumber);
+            return;
+        }
         String weightOnly = detail.weight.replace("(Kg)", "").trim();
         Float weight = Float.parseFloat(weightOnly);
         Boolean neutering = "Y".equals(detail.neutering);
