@@ -1,16 +1,16 @@
 package kr.hs.dgsw.itdaserver.domain.match.entity;
 
-import kr.hs.dgsw.itdaserver.domain.user.entity.User;
 import jakarta.persistence.*;
+import kr.hs.dgsw.itdaserver.domain.user.entity.User;
 import lombok.*;
 
 @Entity
-@Table(name = "ai_interview")
+@Table(name = "interviews")
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @AllArgsConstructor
 @Builder
-public class AiInterview {
+public class Interview {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -20,27 +20,27 @@ public class AiInterview {
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
 
-    @Column(nullable = false)
-    private Boolean isPassed;
-
     @Column(columnDefinition = "TEXT")
     private String feedback;
 
     @Column(nullable = false)
-    private Integer recommendedShedding;
+    private String Breed;
 
     @Column(nullable = false)
-    private Integer recommendedPlayfulness;
+    private String gender;
 
     @Column(nullable = false)
-    private Integer recommendedBarking;
+    private Integer minAge;
 
     @Column(nullable = false)
-    private Integer recommendedEnergy;
+    private Integer maxAge;
 
     @Column(nullable = false)
-    private Integer recommendedTrainability;
+    private Double minWeight;
 
     @Column(nullable = false)
-    private Integer recommendedSociability;
+    private Double maxWeight;
+
+    @Column(nullable = false)
+    private Boolean neutered;
 }

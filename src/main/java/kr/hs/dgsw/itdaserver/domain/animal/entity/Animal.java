@@ -1,7 +1,6 @@
 package kr.hs.dgsw.itdaserver.domain.animal.entity;
 
 import jakarta.persistence.*;
-import kr.hs.dgsw.itdaserver.domain.breed.entity.Breed;
 import lombok.*;
 
 @Entity
@@ -18,17 +17,6 @@ public class Animal {
 
     @Column(nullable = false)
     private String breed;
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "breed_id")
-    private Breed matchBreed;
-
-    @Column(nullable = false)
-    @Builder.Default
-    private Boolean isMixed = false;
-
-    @Column(columnDefinition = "TEXT")
-    private String mixRatio;
 
     @Column(nullable = false)
     private String photoUrl;

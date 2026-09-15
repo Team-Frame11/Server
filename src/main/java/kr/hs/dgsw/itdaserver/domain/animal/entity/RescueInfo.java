@@ -3,7 +3,8 @@ package kr.hs.dgsw.itdaserver.domain.animal.entity;
 import jakarta.persistence.*;
 import lombok.*;
 
-@Embeddable
+@Entity
+@Table(name = "rescue_info")
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @AllArgsConstructor

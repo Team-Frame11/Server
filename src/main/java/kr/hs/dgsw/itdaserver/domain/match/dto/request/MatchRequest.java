@@ -7,8 +7,11 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class MatchRequest {
 
-    private String livingSpace;
-    private Boolean hasChild;
-    private Integer petCount;
-    private Boolean hasAllergy;
+    private String Breed;
+    private String gender;
+    private Integer minAge;
+    private Integer maxAge;
+    private Double minWeight;
+    private Double maxWeight;
+    private Boolean neutered;
 }
