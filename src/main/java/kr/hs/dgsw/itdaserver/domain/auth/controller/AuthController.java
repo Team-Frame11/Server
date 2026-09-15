@@ -1,7 +1,9 @@
 package kr.hs.dgsw.itdaserver.domain.auth.controller;
 
 import jakarta.validation.Valid;
+import kr.hs.dgsw.itdaserver.domain.auth.dto.request.LoginRequest;
 import kr.hs.dgsw.itdaserver.domain.auth.dto.request.SignupRequest;
+import kr.hs.dgsw.itdaserver.domain.auth.dto.response.TokenResponse;
 import kr.hs.dgsw.itdaserver.domain.auth.service.AuthService;
 import org.springframework.web.bind.annotation.*;
 
@@ -21,4 +23,14 @@ public class AuthController {
     ) {
         return authService.signup(request);
     }
+
+    @PostMapping("/auth/login")
+    public TokenResponse login(
+            @RequestBody
+            @Valid
+            LoginRequest request
+    ) {
+        return authService.login(request);
+    }
+
 }
