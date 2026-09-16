@@ -2,6 +2,7 @@ package kr.hs.dgsw.itdaserver.domain.auth.controller;
 
 import jakarta.validation.Valid;
 import kr.hs.dgsw.itdaserver.domain.auth.dto.request.LoginRequest;
+import kr.hs.dgsw.itdaserver.domain.auth.dto.request.RefreshTokenRequest;
 import kr.hs.dgsw.itdaserver.domain.auth.dto.request.SignupRequest;
 import kr.hs.dgsw.itdaserver.domain.auth.dto.response.TokenResponse;
 import kr.hs.dgsw.itdaserver.domain.auth.service.AuthService;
@@ -31,6 +32,15 @@ public class AuthController {
             LoginRequest request
     ) {
         return authService.login(request);
+    }
+
+    @PostMapping("/auth/refresh")
+    public TokenResponse refresh(
+            @RequestBody
+            @Valid
+            RefreshTokenRequest request
+    ) {
+        return authService.refresh(request);
     }
 
 }

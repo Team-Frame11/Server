@@ -1,9 +1,11 @@
 package kr.hs.dgsw.itdaserver.global.security.jwt;
 
 import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
+import kr.hs.dgsw.itdaserver.domain.auth.exception.InvalidTokenException;
 import kr.hs.dgsw.itdaserver.global.config.JwtProperties;
 import org.springframework.stereotype.Component;
 
@@ -53,11 +55,15 @@ public class JwtProvider {
     }
 
     private Claims parseToken(String token) {
-        return Jwts.parser()
-                .verifyWith(secretKey)
-                .build()
-                .parseSignedClaims(token)
-                .getPayload();
+        try {
+            return Jwts.parser()
+                    .verifyWith(secretKey)
+                    .build()
+                    .parseSignedClaims(token)
+                    .getPayload();
+        } catch (JwtException | IllegalArgumentException exception) {
+            throw new InvalidTokenException();
+        }
     }
 
     public Long getUserId(String token) {
@@ -69,5 +75,19 @@ public class JwtProvider {
     public String getTokenType(String token) {
         Claims claims = parseToken(token);
         return claims.get("type", String.class);
+    }
+
+    public void validateRefreshToken(String token) {
+        String tokenType = getTokenType(token);
+        if (!"refresh".equals(tokenType)) {
+            throw new InvalidTokenException();
+        }
+    }
+
+    public void validateAccessToken(String token) {
+        String tokenType = getTokenType(token);
+        if (!"access".equals(tokenType)) {
+            throw new InvalidTokenException();
+        }
     }
 }

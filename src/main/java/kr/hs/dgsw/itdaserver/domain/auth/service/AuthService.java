@@ -1,10 +1,12 @@
 package kr.hs.dgsw.itdaserver.domain.auth.service;
 
+import kr.hs.dgsw.itdaserver.domain.auth.dto.request.RefreshTokenRequest;
 import kr.hs.dgsw.itdaserver.domain.auth.dto.request.LoginRequest;
 import kr.hs.dgsw.itdaserver.domain.auth.dto.request.SignupRequest;
 import kr.hs.dgsw.itdaserver.domain.auth.dto.response.TokenResponse;
 import kr.hs.dgsw.itdaserver.domain.auth.exception.DuplicateEmailException;
 import kr.hs.dgsw.itdaserver.domain.auth.exception.InvalidCredentialsException;
+import kr.hs.dgsw.itdaserver.domain.auth.exception.InvalidTokenException;
 import kr.hs.dgsw.itdaserver.domain.user.entity.User;
 import kr.hs.dgsw.itdaserver.domain.user.repository.UserRepository;
 import kr.hs.dgsw.itdaserver.global.security.jwt.JwtProvider;
@@ -46,5 +48,19 @@ public class AuthService {
         String accessToken = jwtProvider.createAccessToken(user.getId());
         String refreshToken = jwtProvider.createRefreshToken(user.getId());
         return new TokenResponse(accessToken, refreshToken);
+    }
+
+    public TokenResponse refresh(RefreshTokenRequest request) {
+        String refreshToken = request.refreshToken();
+        jwtProvider.validateRefreshToken(refreshToken);
+        Long userId = jwtProvider.getUserId(refreshToken);
+
+        if (!userRepository.existsById(userId)) {
+            throw new InvalidTokenException();
+        }
+        String newAccessToken = jwtProvider.createAccessToken(userId);
+        String newRefreshToken = jwtProvider.createRefreshToken(userId);
+
+        return new TokenResponse(newAccessToken, newRefreshToken);
     }
 }
