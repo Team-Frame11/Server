@@ -5,12 +5,12 @@ import kr.hs.dgsw.itdaserver.domain.user.entity.User;
 import lombok.*;
 
 @Entity
-@Table(name = "interviews")
+@Table(name = "matches")
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @AllArgsConstructor
 @Builder
-public class Interview {
+public class Match {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -24,7 +24,7 @@ public class Interview {
     private String feedback;
 
     @Column(nullable = false)
-    private String Breed;
+    private String breed;
 
     @Column(nullable = false)
     private String gender;
@@ -40,7 +40,4 @@ public class Interview {
 
     @Column(nullable = false)
     private Double maxWeight;
-
-    @Column(nullable = false)
-    private Boolean neutered;
 }

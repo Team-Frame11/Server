@@ -1,4 +1,4 @@
-package kr.hs.dgsw.itdaserver.domain.match.dto.response;
+package kr.hs.dgsw.itdaserver.domain.search.dto.response;
 
 import kr.hs.dgsw.itdaserver.domain.animal.entity.Animal;
 import lombok.Builder;
@@ -6,7 +6,7 @@ import lombok.Getter;
 
 @Getter
 @Builder
-public class MatchResponse {
+public class SearchResponse {
 
     private Long animalId;
     private String breed;
@@ -14,8 +14,8 @@ public class MatchResponse {
     private String gender;
     private Integer age;
 
-    public static MatchResponse of(Animal animal) {
-        return MatchResponse.builder()
+    public static SearchResponse of(Animal animal) {
+        return SearchResponse.builder()
                 .animalId(animal.getId())
                 .breed(animal.getBreed())
                 .photoUrl(animal.getPhotoUrl())
