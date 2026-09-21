@@ -7,6 +7,7 @@ import kr.hs.dgsw.itdaserver.domain.auth.dto.request.SignupRequest;
 import kr.hs.dgsw.itdaserver.domain.auth.dto.response.TokenResponse;
 import kr.hs.dgsw.itdaserver.domain.auth.service.AuthService;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 
 @RestController
 public class AuthController {
@@ -43,4 +44,11 @@ public class AuthController {
         return authService.refresh(request);
     }
 
+    @GetMapping("/auth/me")
+    public Long me(
+            @AuthenticationPrincipal
+            Long userId
+    ) {
+        return userId;
+    }
 }
