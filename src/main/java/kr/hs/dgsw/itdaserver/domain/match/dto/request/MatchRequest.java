@@ -1,0 +1,17 @@
+package kr.hs.dgsw.itdaserver.domain.match.dto.request;
+
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+
+@Getter
+@NoArgsConstructor
+public class MatchRequest {
+
+    private String feedback;
+    private String breed;
+    private String gender;
+    private Integer minAge;
+    private Integer maxAge;
+    private Double minWeight;
+    private Double maxWeight;
+}

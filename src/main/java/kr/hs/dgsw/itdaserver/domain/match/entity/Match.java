@@ -40,4 +40,15 @@ public class Match {
 
     @Column(nullable = false)
     private Double maxWeight;
+
+    public void update(String feedback, String breed, String gender,
+                       Integer minAge, Integer maxAge, Double minWeight, Double maxWeight) {
+        this.feedback = feedback;
+        this.breed = breed;
+        this.gender = gender;
+        this.minAge = minAge;
+        this.maxAge = maxAge;
+        this.minWeight = minWeight;
+        this.maxWeight = maxWeight;
+    }
 }

@@ -28,14 +28,4 @@ public class SearchController {
         Page<SearchResponse> results = searchService.searchAnimals(request, pageable);
         return ResponseEntity.ok(results);
     }
-
-    @GetMapping("/matches/{userId}")
-    public ResponseEntity<Page<SearchResponse>> searchBySavedInterview(
-            @PathVariable Long userId,
-            @PageableDefault(size = 30, page = 0) Pageable pageable
-    ) {
-        log.info("매칭 검색 요청: 유저ID={}, 페이지={}", userId, pageable.getPageNumber());
-        Page<SearchResponse> results = searchService.searchByInterview(userId, pageable);
-        return ResponseEntity.ok(results);
-    }
 }
