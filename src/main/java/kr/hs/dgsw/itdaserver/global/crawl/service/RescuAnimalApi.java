@@ -115,6 +115,8 @@ public class RescuAnimalApi implements RescuesAnimalService {
                 .weight(weight)
                 .neutering(neuterYn)
                 .rescueInfo(rescueInfo)
+                .upKind(detail.upKind())
+                .kindNm(detail.kindNm())
                 .build();
         animalRepository.save(animal);
 

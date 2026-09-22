@@ -2,6 +2,7 @@ package kr.hs.dgsw.itdaserver.global.crawl.controller;
 
 
 import kr.hs.dgsw.itdaserver.global.crawl.dto.response.main.RescueAnimalInfo;
+import kr.hs.dgsw.itdaserver.global.crawl.port.MixChangeService;
 import kr.hs.dgsw.itdaserver.global.crawl.port.RescuesAnimalService;
 import kr.hs.dgsw.itdaserver.global.crawl.service.RescuAnimalApi;
 import lombok.RequiredArgsConstructor;
@@ -16,11 +17,19 @@ import org.springframework.web.bind.annotation.RestController;
 public class RescueAnimalController {
 
     private final RescuesAnimalService rescuesAnimalService;
+    private final MixChangeService mixChangeService;
 
     @PostMapping("/crawl")
     public ResponseEntity<Void> crawlApiAnimal() throws Exception{
         rescuesAnimalService.fetchResueAnimals();
 
         return ResponseEntity.ok().build();
+    }
+
+    @PostMapping("/breed/change")
+    public ResponseEntity<Void> changeBreed() {
+        mixChangeService.mixChange();
+
+        return ResponseEntity.status(201).build();
     }
 }

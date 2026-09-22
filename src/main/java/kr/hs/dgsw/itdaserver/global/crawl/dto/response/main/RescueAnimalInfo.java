@@ -25,7 +25,8 @@ public record RescueAnimalInfo(
         @JsonProperty("processState") String processState,
         @JsonProperty("happenPlace") String happenPlace,
         @JsonProperty("healthChk") String healthChk,
-        @JsonProperty("kindNm") String kindNm
+        @JsonProperty("kindNm") String kindNm,
+        @JsonProperty("upKindNm") String upKind
 
 
 ) {

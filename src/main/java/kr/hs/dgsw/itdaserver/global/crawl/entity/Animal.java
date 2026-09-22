@@ -2,6 +2,7 @@ package kr.hs.dgsw.itdaserver.global.crawl.entity;
 
 
 import jakarta.persistence.*;
+import jakarta.transaction.Transactional;
 import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;
@@ -31,11 +32,12 @@ public class Animal {
     private Float weight;
     private Boolean neutering;
     private String kindNm;
+    private String upKind;
 
 
     @Builder
     public Animal(String photourl,String gender,String breed,String color,String age, Float weight
-                  ,Boolean neutering, RescueInfo rescueInfo, String kindNm){
+                  ,Boolean neutering, RescueInfo rescueInfo, String kindNm, String upKind){
         this.photourl = photourl;
         this.gender = gender;
         this.breed = breed;
@@ -44,6 +46,13 @@ public class Animal {
         this.weight =weight;
         this.neutering = neutering;
         this.rescueInfo = rescueInfo;
+        this.upKind = upKind;
+
         this.kindNm = kindNm;
+    }
+
+    @Transactional
+    public void setBreed(String breed){
+        this.breed = "[" + getUpKind() + "]" + " " + breed;
     }
 }
