@@ -1,5 +1,7 @@
 CREATE TABLE animals (
     id BIGSERIAL PRIMARY KEY,
+    status VARCHAR(255) NOT NULL,
+    type VARCHAR(255) NOT NULL,
     breed VARCHAR(255) NOT NULL,
     photo_url VARCHAR(255) NOT NULL,
     gender VARCHAR(255) NOT NULL,

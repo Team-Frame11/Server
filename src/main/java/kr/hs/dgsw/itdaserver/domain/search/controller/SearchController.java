@@ -20,9 +20,9 @@ public class SearchController {
 
     private final SearchService searchService;
 
-    @PostMapping("/animals")
+    @GetMapping("/animals")
     public ResponseEntity<Page<SearchResponse>> searchAnimals(
-            @RequestBody SearchRequest request,
+            @ModelAttribute SearchRequest request,
             @PageableDefault(size = 30, page = 0) Pageable pageable
     ) {
         log.info("유기견 검색 요청: 페이지={}", pageable.getPageNumber());

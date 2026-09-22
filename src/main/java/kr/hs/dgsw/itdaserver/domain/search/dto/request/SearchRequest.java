@@ -1,12 +1,10 @@
 package kr.hs.dgsw.itdaserver.domain.search.dto.request;
 
 import kr.hs.dgsw.itdaserver.domain.match.entity.Match;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
 @Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
