@@ -1,5 +1,7 @@
 package kr.hs.dgsw.itdaserver.domain.animal.repository.query;
 
+import com.querydsl.core.types.Order;
+import com.querydsl.core.types.OrderSpecifier;
 import com.querydsl.core.types.Predicate;
 import com.querydsl.core.types.dsl.BooleanExpression;
 import com.querydsl.jpa.impl.JPAQuery;
@@ -9,10 +11,12 @@ import kr.hs.dgsw.itdaserver.domain.search.dto.request.SearchRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.support.PageableExecutionUtils;
 import org.springframework.stereotype.Repository;
 import org.springframework.util.StringUtils;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import static kr.hs.dgsw.itdaserver.domain.animal.entity.QAnimal.animal;
@@ -31,6 +35,7 @@ public class AnimalQueryRepository {
                 .where(searchConditions(request))
                 .offset(pageable.getOffset())
                 .limit(pageable.getPageSize())
+                .orderBy(getOrderSpecifier(pageable))
                 .fetch();
 
         JPAQuery<Long> countQuery = queryFactory
@@ -44,6 +49,8 @@ public class AnimalQueryRepository {
 
     private Predicate[] searchConditions(SearchRequest request) {
         return new Predicate[]{
+                eqStatus(request.getStatus()),
+                eqType(request.getType()),
                 breedEq(request.getBreed()),
                 genderEq(request.getGender()),
                 ageBetween(request.getMinAge(), request.getMaxAge()),
@@ -54,6 +61,20 @@ public class AnimalQueryRepository {
                 locationContains(request.getLocation()),
                 centerContains(request.getCenter())
         };
+    }
+
+    private BooleanExpression eqType(String animalType) {
+        if (animalType == null || animalType.trim().isEmpty()) {
+            return null;
+        }
+        return animal.type.eq(animalType);
+    }
+
+    private BooleanExpression eqStatus(String status) {
+        if (status == null || status.trim().isEmpty()) {
+            return null;
+        }
+        return animal.status.eq(status);
     }
 
     private BooleanExpression breedEq(String breed) {
@@ -103,5 +124,34 @@ public class AnimalQueryRepository {
     private BooleanExpression centerContains(String center) {
         if (!StringUtils.hasText(center)) return null;
         return rescueInfo.center.contains(center);
+    }
+
+    private OrderSpecifier<?>[] getOrderSpecifier(Pageable pageable) {
+        List<OrderSpecifier<?>> orders = new ArrayList<>();
+
+        if (pageable.getSort().isEmpty()) {
+            return new OrderSpecifier[]{new OrderSpecifier<>(Order.DESC, animal.id)};
+        }
+
+        for (Sort.Order order : pageable.getSort()) {
+            Order direction = order.getDirection().isAscending() ? Order.ASC : Order.DESC;
+
+            switch (order.getProperty()) {
+                case "age":
+                    orders.add(new OrderSpecifier<>(direction, animal.age).nullsLast());
+                    break;
+                case "weight":
+                    orders.add(new OrderSpecifier<>(direction, animal.weight).nullsLast());
+                    break;
+                case "breed":
+                    orders.add(new OrderSpecifier<>(direction, animal.breed).nullsLast());
+                    break;
+                case "createdAt":
+                default:
+                    orders.add(new OrderSpecifier<>(direction, animal.id).nullsLast());
+                    break;
+            }
+        }
+        return orders.toArray(new OrderSpecifier[0]);
     }
 }

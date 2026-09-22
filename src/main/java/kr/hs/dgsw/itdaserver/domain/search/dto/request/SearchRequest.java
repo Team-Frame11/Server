@@ -19,6 +19,8 @@ public class SearchRequest {
     private Double minWeight;
     private Double maxWeight;
 
+    private String status;
+    private String type;
     private Boolean neutering;
     private String color;
     private String organ;

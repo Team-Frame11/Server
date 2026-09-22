@@ -1,6 +1,7 @@
 package kr.hs.dgsw.itdaserver.domain.search.controller;
 
 import kr.hs.dgsw.itdaserver.domain.search.dto.request.SearchRequest;
+import kr.hs.dgsw.itdaserver.domain.search.dto.response.AnimalDetailResponse;
 import kr.hs.dgsw.itdaserver.domain.search.dto.response.SearchResponse;
 import kr.hs.dgsw.itdaserver.domain.search.service.SearchService;
 import lombok.RequiredArgsConstructor;
@@ -27,5 +28,14 @@ public class SearchController {
         log.info("유기견 검색 요청: 페이지={}", pageable.getPageNumber());
         Page<SearchResponse> results = searchService.searchAnimals(request, pageable);
         return ResponseEntity.ok(results);
+    }
+
+    @GetMapping("/animals/{animalId}")
+    public ResponseEntity<AnimalDetailResponse> getAnimalDetail(
+            @PathVariable Long animalId
+    ) {
+        log.info("유기견 상세 조회 요청: animalId={}", animalId);
+        AnimalDetailResponse result = searchService.getAnimalDetail(animalId);
+        return ResponseEntity.ok(result);
     }
 }

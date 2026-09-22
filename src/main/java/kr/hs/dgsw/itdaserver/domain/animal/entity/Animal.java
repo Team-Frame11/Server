@@ -16,6 +16,12 @@ public class Animal {
     private Long id;
 
     @Column(nullable = false)
+    private String status;
+
+    @Column(nullable = false)
+    private String type;
+
+    @Column(nullable = false)
     private String breed;
 
     @Column(nullable = false)
