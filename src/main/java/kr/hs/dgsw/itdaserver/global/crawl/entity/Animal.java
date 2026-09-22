@@ -30,11 +30,12 @@ public class Animal {
     private String age;
     private Float weight;
     private Boolean neutering;
+    private String kindNm;
 
 
     @Builder
     public Animal(String photourl,String gender,String breed,String color,String age, Float weight
-                  ,Boolean neutering, RescueInfo rescueInfo){
+                  ,Boolean neutering, RescueInfo rescueInfo, String kindNm){
         this.photourl = photourl;
         this.gender = gender;
         this.breed = breed;
@@ -43,5 +44,6 @@ public class Animal {
         this.weight =weight;
         this.neutering = neutering;
         this.rescueInfo = rescueInfo;
+        this.kindNm = kindNm;
     }
 }

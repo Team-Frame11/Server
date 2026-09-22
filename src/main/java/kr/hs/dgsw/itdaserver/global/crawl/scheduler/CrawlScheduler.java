@@ -1,28 +1,19 @@
 package kr.hs.dgsw.itdaserver.global.crawl.scheduler;
 
 
-import kr.hs.dgsw.itdaserver.global.crawl.repository.HealthRepository;
-import kr.hs.dgsw.itdaserver.global.crawl.service.AnimalService;
-import kr.hs.dgsw.itdaserver.global.crawl.service.HealthService;
-import kr.hs.dgsw.itdaserver.global.crawl.service.RescueAnimalService;
+import kr.hs.dgsw.itdaserver.global.crawl.service.RescuAnimalApi;
 import lombok.RequiredArgsConstructor;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
-
-import java.util.concurrent.TimeUnit;
 
 @Component
 @RequiredArgsConstructor
 public class CrawlScheduler {
 
-    private final RescueAnimalService rescueAnimalService;
-    private final AnimalService animalService;
-    private final HealthService healthService;
+    private final RescuAnimalApi rescuAnimalApi;
 
-    @Scheduled(fixedDelay = 5, timeUnit = TimeUnit.DAYS)
+    @Scheduled(cron = "0 0 4 * * *", zone = "Asia/Seoul")
     public void crawlRescueAnimals() throws Exception{
-        rescueAnimalService.fetchResueAnimals();
-        animalService.crawlAndSave();
-        healthService.saveHealth();
+        rescuAnimalApi.fetchResueAnimals();
     }
 }

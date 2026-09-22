@@ -1,8 +1,11 @@
 package kr.hs.dgsw.itdaserver.global.crawl.controller;
 
 
-import kr.hs.dgsw.itdaserver.global.crawl.service.RescueAnimalService;
+import kr.hs.dgsw.itdaserver.global.crawl.dto.response.main.RescueAnimalInfo;
+import kr.hs.dgsw.itdaserver.global.crawl.port.RescuesAnimalService;
+import kr.hs.dgsw.itdaserver.global.crawl.service.RescuAnimalApi;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -12,11 +15,12 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 public class RescueAnimalController {
 
-    private final RescueAnimalService rescueAnimalService;
+    private final RescuesAnimalService rescuesAnimalService;
 
     @PostMapping("/crawl")
-    public String crawl() throws Exception{
-        rescueAnimalService.fetchResueAnimals();
-        return "조회 완료";
+    public ResponseEntity<Void> crawlApiAnimal() throws Exception{
+        rescuesAnimalService.fetchResueAnimals();
+
+        return ResponseEntity.ok().build();
     }
 }

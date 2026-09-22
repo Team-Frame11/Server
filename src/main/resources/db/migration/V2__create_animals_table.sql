@@ -7,5 +7,6 @@ CREATE TABLE animals(
     age VARCHAR(50) not null ,
     weight FLOAT NOT NULL ,
     neutering BOOLEAN NOT NULL,
+    kindNm VARCHAR(50) NOT NULL,
     rescue_info_id BIGINT NOT NULL UNIQUE REFERENCES rescue_info(id)
 )
