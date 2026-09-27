@@ -26,4 +26,7 @@ public class User {
         this.passwordHash = passwordHash;
     }
 
+    public String getEmail(){
+        return email;
+    }
 }
