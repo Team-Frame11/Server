@@ -6,6 +6,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 public record ReportResponse(
+        Long id,
         String email,
         String breed,
         String gender,
@@ -22,6 +23,7 @@ public record ReportResponse(
 
     public static ReportResponse from(Report report){
         return new ReportResponse(
+                report.getId(),
                 report.getUser().getEmail(),
                 report.getBreed(),
                 report.getGender(),
