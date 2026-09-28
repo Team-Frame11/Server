@@ -41,10 +41,11 @@ public class JwtProvider {
                 .compact();
     }
 
-    public String createRefreshToken(Long userId) {
+    public String createRefreshToken(Long userId, String jti) {
         Instant now = Instant.now();
         Instant expiration = now.plus(refreshTokenExpiration);
         return Jwts.builder()
+                .id(jti)
                 .subject(userId.toString())
                 .claim("type", "refresh")
                 .issuedAt(Date.from(now))
@@ -88,5 +89,10 @@ public class JwtProvider {
         if (!"access".equals(tokenType)) {
             throw new InvalidTokenException();
         }
+    }
+
+    public String getTokenId(String token) {
+        Claims claims = parseToken(token);
+        return claims.getId();
     }
 }
