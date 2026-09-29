@@ -48,4 +48,8 @@ dependencies {
 
 tasks.named('test') {
     useJUnitPlatform()
+    // Switching between H2 and the isolated PostgreSQL verifier must rerun tests.
+    inputs.property('itdaTestDatabase', System.getenv('ITDA_TEST_DB_URL') ?: 'h2')
+    inputs.property('itdaTestFlyway', System.getenv('ITDA_TEST_FLYWAY') ?: 'false')
+    inputs.property('itdaTestDdl', System.getenv('ITDA_TEST_DDL') ?: 'create-drop')
 }

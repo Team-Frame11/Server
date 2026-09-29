@@ -27,6 +27,10 @@ public class User {
 
     private String gender;
 
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    private UserRole role = UserRole.USER;
+
     protected User() {
 
     }

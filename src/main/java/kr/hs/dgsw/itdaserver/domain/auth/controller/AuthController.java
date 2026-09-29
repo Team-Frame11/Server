@@ -1,6 +1,8 @@
 package kr.hs.dgsw.itdaserver.domain.auth.controller;
 
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import kr.hs.dgsw.itdaserver.domain.auth.dto.request.LoginRequest;
 import kr.hs.dgsw.itdaserver.domain.auth.dto.request.SignupRequest;
 import kr.hs.dgsw.itdaserver.domain.auth.dto.response.MessageResponse;
@@ -92,6 +94,7 @@ public class AuthController {
     @GetMapping("/auth/check-username")
     public UsernameAvailabilityResponse checkUsername(
             @RequestParam
+            @NotBlank @Size(max = 255)
             String username
     ) {
         boolean available = authService.isUsernameAvailable(username);
@@ -105,7 +108,10 @@ public class AuthController {
     }
 
     @PostMapping("/auth/logout")
-    public ResponseEntity<MessageResponse> logout() {
+    public ResponseEntity<MessageResponse> logout(
+            @CookieValue(value = REFRESH_TOKEN_COOKIE, required = false) String refreshToken
+    ) {
+        authService.logout(refreshToken);
         ResponseCookie refreshCookie = ResponseCookie.from(
                         REFRESH_TOKEN_COOKIE,
                         ""
@@ -118,7 +124,6 @@ public class AuthController {
                 .build();
         return ResponseEntity.ok()
                 .header(HttpHeaders.SET_COOKIE, refreshCookie.toString())
-                .body(new MessageResponse("로그아웃이 완료 되었습니다")
-        );
+                .body(new MessageResponse("로그아웃이 완료되었습니다."));
     }
 }

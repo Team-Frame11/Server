@@ -56,11 +56,15 @@ public class JwtProvider {
 
     private Claims parseToken(String token) {
         try {
-            return Jwts.parser()
+            Claims claims = Jwts.parser()
                     .verifyWith(secretKey)
                     .build()
                     .parseSignedClaims(token)
                     .getPayload();
+            if (claims.getExpiration() == null || claims.getSubject() == null || claims.getSubject().isBlank()) {
+                throw new InvalidTokenException();
+            }
+            return claims;
         } catch (JwtException | IllegalArgumentException exception) {
             throw new InvalidTokenException();
         }
@@ -69,12 +73,24 @@ public class JwtProvider {
     public Long getUserId(String token) {
         Claims claims = parseToken(token);
         String subject = claims.getSubject();
-        return Long.valueOf(subject);
+        try {
+            Long userId = Long.valueOf(subject);
+            if (userId <= 0) {
+                throw new InvalidTokenException();
+            }
+            return userId;
+        } catch (NumberFormatException exception) {
+            throw new InvalidTokenException();
+        }
     }
 
     public String getTokenType(String token) {
         Claims claims = parseToken(token);
-        return claims.get("type", String.class);
+        Object type = claims.get("type");
+        if (!(type instanceof String tokenType)) {
+            throw new InvalidTokenException();
+        }
+        return tokenType;
     }
 
     public void validateRefreshToken(String token) {
@@ -93,6 +109,14 @@ public class JwtProvider {
 
     public String getTokenId(String token) {
         Claims claims = parseToken(token);
-        return claims.getId();
+        Object id = claims.get("jti");
+        if (id == null) return null;
+        if (!(id instanceof String tokenId)) throw new InvalidTokenException();
+        return tokenId;
+    }
+
+    public Instant getExpiration(String token) {
+        Claims claims = parseToken(token);
+        return claims.getExpiration().toInstant();
     }
 }

@@ -1,0 +1,11 @@
+spring:
+  datasource:
+    url: ${ITDA_TEST_DB_URL:jdbc:h2:mem:itda_integration;MODE=PostgreSQL;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE}
+    driver-class-name: ${ITDA_TEST_DB_DRIVER:org.h2.Driver}
+    username: ${ITDA_TEST_DB_USER:sa}
+    password: ${ITDA_TEST_DB_PASSWORD:}
+  jpa:
+    hibernate:
+      ddl-auto: ${ITDA_TEST_DDL:create-drop}
+  flyway:
+    enabled: ${ITDA_TEST_FLYWAY:false}

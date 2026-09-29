@@ -15,15 +15,29 @@ import org.springframework.security.core.context.SecurityContextHolder;
 
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import kr.hs.dgsw.itdaserver.domain.user.repository.UserRepository;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 
 
 
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final JwtProvider jwtProvider;
+    private final UserRepository userRepository;
 
-    public JwtAuthenticationFilter(JwtProvider jwtProvider) {
+    public JwtAuthenticationFilter(JwtProvider jwtProvider, UserRepository userRepository) {
         this.jwtProvider = jwtProvider;
+        this.userRepository = userRepository;
+    }
+
+    @Override
+    protected boolean shouldNotFilter(HttpServletRequest request) {
+        String path = request.getServletPath();
+        if (path.isEmpty()) {
+            path = request.getRequestURI().substring(request.getContextPath().length());
+        }
+        return List.of("/auth/signup", "/auth/login", "/auth/refresh", "/auth/logout",
+                "/auth/check-username").contains(path);
     }
 
     @Override
@@ -42,20 +56,22 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         try {
             jwtProvider.validateAccessToken(token);
             Long userId = jwtProvider.getUserId(token);
+            var user = userRepository.findById(userId).orElseThrow(InvalidTokenException::new);
             UsernamePasswordAuthenticationToken authentication =
                     UsernamePasswordAuthenticationToken.authenticated(
                             userId,
                             null,
-                            List.of()
+                            List.of(new SimpleGrantedAuthority("ROLE_" + user.getRole().name()))
                     );
             SecurityContext context = SecurityContextHolder.createEmptyContext();
             context.setAuthentication(authentication);
             SecurityContextHolder.setContext(context);
         } catch (InvalidTokenException exception) {
             response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-            response.setContentType(MediaType.TEXT_PLAIN_VALUE);
+            SecurityContextHolder.clearContext();
+            response.setContentType(MediaType.APPLICATION_JSON_VALUE);
             response.setCharacterEncoding(StandardCharsets.UTF_8.name());
-            response.getWriter().write(exception.getMessage());
+            response.getWriter().write("{\"message\":\"유효하지 않은 토큰입니다.\"}");
             return;
         }
         filterChain.doFilter(request, response);
