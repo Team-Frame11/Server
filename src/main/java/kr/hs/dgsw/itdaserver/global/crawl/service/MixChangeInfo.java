@@ -9,6 +9,7 @@ import kr.hs.dgsw.itdaserver.global.crawl.port.MixChangeService;
 import kr.hs.dgsw.itdaserver.global.crawl.repository.AnimalRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.hibernate.query.Page;
 import org.springframework.http.MediaType;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
@@ -55,7 +56,7 @@ public class MixChangeInfo implements MixChangeService {
         int count = 0;
 
         MixResponse mixResponse =  restClient.post()
-                .uri(URI.create("임시"))
+                .uri(URI.create("https://snowflake-reputably-dreamland.ngrok-free.dev/api/v1/ai/breed/analyze"))
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(request)
                 .retrieve()
@@ -68,8 +69,16 @@ public class MixChangeInfo implements MixChangeService {
 
         var mix = mixResponse.mixInfoResponses();
 
-        for(MixInfoResponse m : mix){
-            Long id =  Long.parseLong(m.map().get("id"));
+        if(mix == null){
+            log.warn("mix 자체가 null임");
+            return;
+        }
+
+
+        for(MixInfoResponse m : mix) {
+
+            Long id = Long.parseLong(m.map().get("id")); // id값은 null이란다 왜이럴까
+
             String breed = m.map().get("breed");
 
             Animal animal = animalRepository.findById(id).orElseThrow();
