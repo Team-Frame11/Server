@@ -11,5 +11,5 @@ import java.util.Optional;
 public interface ReportCommentRepository extends JpaRepository<ReportComment, Long> {
 
     Optional<ReportComment> findByUserAndReport(User user, Report report);
-    Optional<List<ReportComment>> findByReport(Report report);
+    List<ReportComment> findByReport(Report report);
 }
