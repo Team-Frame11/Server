@@ -44,4 +44,11 @@ public class ReportsController {
 
         return ResponseEntity.status(201).body(report);
     }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteReport(@PathVariable Long id){
+        reportRepository.deleteById(id);
+
+        return ResponseEntity.ok().build();
+    }
 }

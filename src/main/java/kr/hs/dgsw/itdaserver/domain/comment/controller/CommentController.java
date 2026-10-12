@@ -48,4 +48,11 @@ public class CommentController {
         ReportComment reportComment = commentService.makeComment(user, report, responseComment.content());
         return ResponseEntity.status(201).body(reportComment);
     }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteComment(@PathVariable Long id){
+        reportCommentRepository.deleteById(id);
+
+        return ResponseEntity.ok().build();
+    }
 }
