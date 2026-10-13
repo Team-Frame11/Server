@@ -55,4 +55,8 @@ public class Animal {
     public void setBreed(String breed){
         this.breed = "[" + getUpKind() + "]" + " " + breed;
     }
+
+    public void setKindNm(String breed){
+        this.kindNm = kindNm;
+    }
 }
