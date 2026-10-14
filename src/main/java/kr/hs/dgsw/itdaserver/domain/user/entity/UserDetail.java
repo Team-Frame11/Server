@@ -35,8 +35,19 @@ public class UserDetail {
     private Integer petCount;
 
     @Column(nullable = false)
-    private Integer hasExperience;
+    private Integer experienceYears;
 
     @Column(nullable = false)
     private Boolean hasAllergy;
+
+    public void update(String livingSpace, Integer absence, Boolean hasChild, Integer housemateCount,
+                       Integer petCount, Integer experienceYears, Boolean hasAllergy) {
+        this.livingSpace = livingSpace;
+        this.absence = absence;
+        this.hasChild = hasChild;
+        this.housemateCount = housemateCount;
+        this.petCount = petCount;
+        this.experienceYears = experienceYears;
+        this.hasAllergy = hasAllergy;
+    }
 }

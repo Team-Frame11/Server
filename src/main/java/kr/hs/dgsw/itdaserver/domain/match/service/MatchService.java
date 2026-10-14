@@ -14,6 +14,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
+import org.springframework.web.client.RestClient;
 
 import java.util.Optional;
 
@@ -24,53 +26,60 @@ public class MatchService {
     private final MatchRepository matchRepository;
     private final UserRepository userRepository;
     private final AnimalQueryRepository animalQueryRepository;
+    private final TransactionTemplate transactionTemplate;
+    private final RestClient aiRestClient = RestClient.create("https://snowflake-reputably-dreamland.ngrok-free.dev");
 
-    @Transactional
-    public void saveOrUpdateMatch(Long userId, MatchRequest request) {
+    public void saveMatchData(Long userId, MatchRequest request) {
 
-        Optional<Match> existingMatch = matchRepository.findByUserId(userId);
+        MatchResponse matchResponse = aiRestClient.post()
+                .uri("/api/v1/breeds/recommend")
+                .body(request)
+                .retrieve()
+                .body(MatchResponse.class);
 
-        if (existingMatch.isPresent()) {
-
-            Match match = existingMatch.get();
-            match.update(
-                    request.getFeedback(), request.getBreed(), request.getGender(),
-                    request.getMinAge(), request.getMaxAge(),
-                    request.getMinWeight(), request.getMaxWeight()
-            );
-
-
-        } else {
-
-            User user = userRepository.findById(userId)
-                    .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 유저입니다."));
-
-            Match newMatch = Match.builder()
-                    .user(user)
-                    .feedback(request.getFeedback())
-                    .breed(request.getBreed())
-                    .gender(request.getGender())
-                    .minAge(request.getMinAge())
-                    .maxAge(request.getMaxAge())
-                    .minWeight(request.getMinWeight())
-                    .maxWeight(request.getMaxWeight())
-                    .build();
-
-            matchRepository.save(newMatch);
+        if (matchResponse == null) {
+            throw new RuntimeException("응답 데이터를 받지 못했습니다.");
         }
+        transactionTemplate.executeWithoutResult(status -> {
+            Optional<Match> existingMatch = matchRepository.findByUserId(userId);
+
+            if (existingMatch.isPresent()) {
+
+                Match match = existingMatch.get();
+                match.update(
+                        matchResponse.getBreed(), matchResponse.getGender(),
+                        matchResponse.getMinAge(), matchResponse.getMaxAge(),
+                        matchResponse.getMinWeight(), matchResponse.getMaxWeight()
+                );
+            } else {
+
+                User user = userRepository.findById(userId)
+                        .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 유저입니다."));
+
+                Match newMatch = Match.builder()
+                        .user(user)
+                        .breed(matchResponse.getBreed())
+                        .gender(matchResponse.getGender())
+                        .minAge(matchResponse.getMinAge())
+                        .maxAge(matchResponse.getMaxAge())
+                        .minWeight(matchResponse.getMinWeight())
+                        .maxWeight(matchResponse.getMaxWeight())
+                        .build();
+
+                matchRepository.save(newMatch);
+            }
+        });
     }
 
     @Transactional(readOnly = true)
-    public MatchResponse getMatchResult(Long userId, Pageable pageable) {
+    public Page<SearchResponse> getMatchResult(Long userId, Pageable pageable) {
         Match match = matchRepository.findByUserId(userId)
                 .orElseThrow(() -> new IllegalArgumentException("인터뷰 결과가 존재하지 않습니다."));
 
         SearchRequest searchRequest = SearchRequest.from(match);
 
-        Page<SearchResponse> animals = animalQueryRepository
+        return animalQueryRepository
                 .findMatchingAnimals(searchRequest, pageable)
                 .map(SearchResponse::of);
-
-        return MatchResponse.of(match.getFeedback(), animals);
     }
 }

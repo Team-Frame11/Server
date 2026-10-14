@@ -17,11 +17,8 @@ public class Match {
     private Long id;
 
     @OneToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "user_id", nullable = false)
+    @JoinColumn(name = "user_id", nullable = false, unique = true)
     private User user;
-
-    @Column(columnDefinition = "TEXT")
-    private String feedback;
 
     @Column(nullable = false)
     private String breed;
@@ -41,9 +38,8 @@ public class Match {
     @Column(nullable = false)
     private Double maxWeight;
 
-    public void update(String feedback, String breed, String gender,
+    public void update(String breed, String gender,
                        Integer minAge, Integer maxAge, Double minWeight, Double maxWeight) {
-        this.feedback = feedback;
         this.breed = breed;
         this.gender = gender;
         this.minAge = minAge;

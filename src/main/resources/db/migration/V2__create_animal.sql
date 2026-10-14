@@ -17,7 +17,10 @@ CREATE TABLE health_info (
     parvo BOOLEAN NOT NULL,
     corona BOOLEAN NOT NULL,
     canine BOOLEAN NOT NULL,
-    CONSTRAINT fk_health_info_animal FOREIGN KEY (animal_id) REFERENCES animals (id)
+    CONSTRAINT fk_health_info_animal
+        FOREIGN KEY (animal_id)
+        REFERENCES animals (id)
+        ON DELETE CASCADE
 );
 
 CREATE TABLE rescue_info (
@@ -27,5 +30,8 @@ CREATE TABLE rescue_info (
     center VARCHAR(255) NOT NULL,
     organ VARCHAR(255) NOT NULL,
     center_number VARCHAR(255) NOT NULL,
-    CONSTRAINT fk_rescue_info_animal FOREIGN KEY (animal_id) REFERENCES animals (id)
+    CONSTRAINT fk_rescue_info_animal
+        FOREIGN KEY (animal_id)
+        REFERENCES animals (id)
+        ON DELETE CASCADE
 );
