@@ -44,4 +44,7 @@ public class User {
         this.gender = gender;
     }
 
+    public String getEmail(){
+        return email;
+    }
 }

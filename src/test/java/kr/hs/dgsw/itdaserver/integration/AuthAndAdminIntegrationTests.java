@@ -68,6 +68,25 @@ class AuthAndAdminIntegrationTests {
     }
 
     @Test
+    void authenticatedPrincipalReachesPostAndCommentCreation() throws Exception {
+        String payload = json.writeValueAsString(Map.of("type", "MISSING", "breed", "test",
+                "age", 2, "weight", 3.5, "content", "integration test"));
+        mvc.perform(post("/posts").contentType("application/json").content(payload))
+                .andExpect(status().isUnauthorized());
+        String response = mvc.perform(post("/posts").header("Authorization", "Bearer " + ownerAccess)
+                        .contentType("application/json").content(payload))
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+        long reportId = json.readTree(response).get("id").asLong();
+        assertEquals(owner.getId(), jdbc.queryForObject("select user_id from report where id = ?", Long.class, reportId));
+        mvc.perform(post("/posts/" + reportId + "/comments")
+                        .header("Authorization", "Bearer " + adminAccess)
+                        .contentType("application/json").content("{\"content\":\"integration comment\"}"))
+                .andExpect(status().isCreated());
+        assertEquals(admin.getId(), jdbc.queryForObject(
+                "select user_id from report_comment where report_id = ?", Long.class, reportId));
+    }
+
+    @Test
     void unauthenticatedAndInvalidAccessTokensGetJson401() throws Exception {
         mvc.perform(get("/auth/me")).andExpect(status().isUnauthorized()).andExpect(jsonPath("$.message").exists());
         mvc.perform(get("/auth/me").header("Authorization", "Bearer broken"))
