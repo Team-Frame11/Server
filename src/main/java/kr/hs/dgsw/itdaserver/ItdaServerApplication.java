@@ -1,12 +1,14 @@
 package kr.hs.dgsw.itdaserver;
 
+import kr.hs.dgsw.itdaserver.global.config.JwtProperties;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.boot.context.properties.ConfigurationPropertiesScan;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
-import org.springframework.data.jpa.repository.config.EnableJpaAuditing;
 
 @SpringBootApplication
-@EnableJpaAuditing
+@ConfigurationPropertiesScan
+@EnableConfigurationProperties(JwtProperties.class)
 public class ItdaServerApplication {
 
     public static void main(String[] args) {
