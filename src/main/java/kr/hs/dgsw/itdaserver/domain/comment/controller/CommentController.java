@@ -49,10 +49,10 @@ public class CommentController {
         return ResponseEntity.status(201).body(reportComment);
     }
 
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteComment(@PathVariable Long id){
-        reportCommentRepository.deleteById(id);
-
-        return ResponseEntity.ok().build();
-    }
+//    @DeleteMapping("/{id}")
+//    public ResponseEntity<Void> deleteComment(@PathVariable Long id){
+//        reportCommentRepository.deleteById(id);
+//
+//        return ResponseEntity.ok().build();
+//    }
 }

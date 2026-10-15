@@ -61,7 +61,7 @@ public class Report {
     private String type;
 
     @ManyToOne
-    @JoinColumn(name = "user")
+    @JoinColumn(name = "user_id")
     private User user;
 
     @Builder

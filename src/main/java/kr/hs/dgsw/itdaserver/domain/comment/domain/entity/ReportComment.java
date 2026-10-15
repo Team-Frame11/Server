@@ -20,7 +20,7 @@ public class ReportComment {
 
 
     @ManyToOne
-    @JoinColumn(name = "reoport_id")
+    @JoinColumn(name = "report_id")
     private Report report;
 
     @Column(name = "comment", columnDefinition = "TEXT")
