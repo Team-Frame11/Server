@@ -1,0 +1,11 @@
+.git
+.gradle
+.idea
+build
+.env
+.env.*
+!.env.example
+*.log
+logs
+tmp
+temp
