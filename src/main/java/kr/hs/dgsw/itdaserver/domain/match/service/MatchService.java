@@ -27,7 +27,7 @@ public class MatchService {
     private final UserRepository userRepository;
     private final AnimalQueryRepository animalQueryRepository;
     private final TransactionTemplate transactionTemplate;
-    private final RestClient aiRestClient = RestClient.create("https://snowflake-reputably-dreamland.ngrok-free.dev");
+    private final RestClient aiRestClient;
 
     public void saveMatchData(Long userId, MatchRequest request) {
 
@@ -37,14 +37,14 @@ public class MatchService {
                 .retrieve()
                 .body(MatchResponse.class);
 
-        if (matchResponse == null) {
-            throw new RuntimeException("응답 데이터를 받지 못했습니다.");
+        if (matchResponse == null || !matchResponse.isValid()) {
+            throw new IllegalStateException("AI 추천 응답 데이터가 비정상적이거나 필수 값이 누락되었습니다.");
         }
+
         transactionTemplate.executeWithoutResult(status -> {
             Optional<Match> existingMatch = matchRepository.findByUserId(userId);
 
             if (existingMatch.isPresent()) {
-
                 Match match = existingMatch.get();
                 match.update(
                         matchResponse.getBreed(), matchResponse.getGender(),
@@ -52,7 +52,6 @@ public class MatchService {
                         matchResponse.getMinWeight(), matchResponse.getMaxWeight()
                 );
             } else {
-
                 User user = userRepository.findById(userId)
                         .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 유저입니다."));
 
