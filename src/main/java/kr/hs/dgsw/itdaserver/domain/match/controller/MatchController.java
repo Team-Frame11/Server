@@ -1,5 +1,7 @@
 package kr.hs.dgsw.itdaserver.domain.match.controller;
 
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.access.AccessDeniedException;
 import kr.hs.dgsw.itdaserver.domain.match.dto.request.MatchRequest;
 import kr.hs.dgsw.itdaserver.domain.match.service.MatchService;
 import kr.hs.dgsw.itdaserver.domain.search.dto.response.SearchResponse;
@@ -22,8 +24,10 @@ public class MatchController {
     @PostMapping("/{userId}")
     public ResponseEntity<String> saveMatchResult(
             @PathVariable Long userId,
+            @AuthenticationPrincipal Long loginUserId,
             @RequestBody MatchRequest request
     ) {
+        checkOwner(userId, loginUserId);
         log.info("유저 ID {}의 AI 매칭 결과 저장 요청", userId);
         matchService.saveMatchData(userId, request);
 
@@ -33,12 +37,20 @@ public class MatchController {
     @GetMapping("/{userId}")
     public ResponseEntity<Page<SearchResponse>> getMatchResult(
             @PathVariable Long userId,
+            @AuthenticationPrincipal Long loginUserId,
             @PageableDefault(size = 30, page = 0) Pageable pageable
     ) {
+        checkOwner(userId, loginUserId);
         log.info("유저 ID {}의 AI 매칭 검색 요청: 페이지={}", userId, pageable.getPageNumber());
 
         Page<SearchResponse> result = matchService.getMatchResult(userId, pageable);
 
         return ResponseEntity.ok(result);
+    }
+
+    private void checkOwner(Long userId, Long loginUserId) {
+        if (!userId.equals(loginUserId)) {
+            throw new AccessDeniedException("본인의 매칭 정보만 접근할 수 있습니다.");
+        }
     }
 }

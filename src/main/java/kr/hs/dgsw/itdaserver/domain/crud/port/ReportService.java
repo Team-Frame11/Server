@@ -9,7 +9,7 @@ import kr.hs.dgsw.itdaserver.domain.user.entity.User;
 
 public interface ReportService {
 
-    Report makeReport(User user, ReportRequest request);
+    Report makeReport(User user, ReportRequest request, String imageUrl);
 
     ReportPageResponse searchReports(ReportResponse condition);
 

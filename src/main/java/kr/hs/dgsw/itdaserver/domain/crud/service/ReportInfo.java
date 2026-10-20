@@ -33,7 +33,7 @@ public class ReportInfo implements ReportService {
     private final UserRepository userRepository;
 
     @Override
-    public Report makeReport(User user, ReportRequest request){
+    public Report makeReport(User user, ReportRequest request, String imageUrl){
         Report report = Report.builder().
                 breed(request.breed()).
                 gender(request.gender()).
@@ -45,6 +45,7 @@ public class ReportInfo implements ReportService {
                 contact(request.contact()).
                 content(request.content()).
                 type(request.type()).
+                imageUrl(imageUrl).
                 user(user).
                 build();
         reportRepository.save(report);
@@ -57,7 +58,7 @@ public class ReportInfo implements ReportService {
         Sort.Direction direction = "asc".equalsIgnoreCase(condition.dateOrder())
                 ? Sort.Direction.ASC
                 : Sort.Direction.DESC;
-        int page = Math.max(condition.page(), 0);
+        int page = Math.max(condition.page() - 1, 0);
         int size = condition.size() > 0 ? Math.min(condition.size(), 100) : 10;
         Pageable pageable = PageRequest.of(page, size, Sort.by(direction, "date"));
 
