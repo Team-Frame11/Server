@@ -2,14 +2,13 @@ package kr.hs.dgsw.itdaserver.domain.report.entity;
 
 
 import jakarta.persistence.*;
-import kr.hs.dgsw.itdaserver.domain.crud.dto.request.ReportRequest;
+import kr.hs.dgsw.itdaserver.domain.post.dto.request.ReportRequest;
 import kr.hs.dgsw.itdaserver.domain.user.entity.User;
 import lombok.*;
 import jakarta.persistence.EntityListeners;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 
