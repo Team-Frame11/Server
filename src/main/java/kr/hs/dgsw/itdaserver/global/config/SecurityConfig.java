@@ -1,7 +1,6 @@
 package kr.hs.dgsw.itdaserver.global.config;
 
 import jakarta.servlet.DispatcherType;
-import org.springframework.http.HttpMethod;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -70,8 +69,6 @@ public class SecurityConfig {
                         "/auth/check-username",
                         "/auth/logout"
                 ).permitAll()
-                .requestMatchers(HttpMethod.POST, "/api/rescue/breed/callback").permitAll()
-                .requestMatchers("/api/rescue/crawl", "/api/rescue/breed/change").hasRole("ADMIN")
                 .requestMatchers("/admin/**").hasRole("ADMIN")
                 .anyRequest().authenticated()
         );
@@ -79,7 +76,7 @@ public class SecurityConfig {
                 new JwtAuthenticationFilter(jwtProvider, userRepository),
                 UsernamePasswordAuthenticationFilter.class
         );
-        http.addFilterBefore(new CookieRequestFilter(), JwtAuthenticationFilter.class);
+//        http.addFilterBefore(new CookieRequestFilter(), JwtAuthenticationFilter.class);
         return http.build();
     }
 }

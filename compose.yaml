@@ -1,4 +1,13 @@
 services:
+  redis:
+    image: redis:8-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "127.0.0.1:6379:6379"
+    volumes:
+      - itda-redis-data:/data
+
   postgres:
     image: postgres:16-alpine
     restart: unless-stopped
@@ -23,6 +32,8 @@ services:
       postgres:
         condition: service_healthy
     environment:
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
       SERVER_PORT: 9090
       DB_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-itda}
       DB_USERNAME: ${POSTGRES_USER:-itda}
@@ -31,6 +42,7 @@ services:
       CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:5173}
       REFRESH_TOKEN_COOKIE_SECURE: ${REFRESH_TOKEN_COOKIE_SECURE:-true}
       REFRESH_TOKEN_COOKIE_SAME_SITE: ${REFRESH_TOKEN_COOKIE_SAME_SITE:-None}
+      MATCH_AI_SERVER_URL: ${MATCH_AI_SERVER_URL:-https://snowflake-reputably-dreamland.ngrok-free.dev}
       RESCUE_API_SERVICE_KEY: ${RESCUE_API_SERVICE_KEY:-}
       AI_SERVER_URL: ${AI_SERVER_URL:-https://snowflake-reputably-dreamland.ngrok-free.dev/api/v1/ai/breed/analyze}
     ports:
@@ -49,3 +61,4 @@ services:
 
 volumes:
   itda-postgres-data:
+  itda-redis-data:

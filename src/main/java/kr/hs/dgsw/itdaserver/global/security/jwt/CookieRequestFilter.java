@@ -18,9 +18,9 @@ public class CookieRequestFilter extends OncePerRequestFilter {
         if (path.isEmpty()) {
             path = request.getRequestURI().substring(request.getContextPath().length());
         }
-        if ("POST".equals(request.getMethod())
-                && Set.of("/auth/refresh", "/auth/logout").contains(path)
-                && !"XMLHttpRequest".equals(request.getHeader("X-Requested-With"))) {
+        if ( Set.of("/auth/refresh", "/auth/logout").contains(path) && !"POST".equals(request.getMethod())
+//                && !"XMLHttpRequest".equals(request.getHeader("X-Requested-With"))
+        ) {
             response.setStatus(403);
             response.setContentType("application/json;charset=UTF-8");
             response.getWriter().write("{\"message\":\"X-Requested-With 헤더가 필요합니다.\"}");

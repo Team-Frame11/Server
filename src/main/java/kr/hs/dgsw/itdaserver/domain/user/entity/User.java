@@ -43,8 +43,4 @@ public class User {
         this.birth = birth;
         this.gender = gender;
     }
-
-    public String getEmail(){
-        return email;
-    }
 }

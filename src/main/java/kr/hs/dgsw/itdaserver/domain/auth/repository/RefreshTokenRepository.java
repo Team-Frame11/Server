@@ -31,8 +31,4 @@ public interface RefreshTokenRepository extends JpaRepository<RefreshToken, Stri
             @Param("now")
             Instant now
     );
-
-    @Modifying
-    @Query("delete from RefreshToken r where r.expiresAt <= :now")
-    int deleteExpired(@Param("now") Instant now);
 }
