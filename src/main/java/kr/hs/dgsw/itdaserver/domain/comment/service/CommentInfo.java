@@ -6,7 +6,9 @@ import kr.hs.dgsw.itdaserver.domain.comment.port.CommentService;
 import kr.hs.dgsw.itdaserver.domain.report.entity.Report;
 import kr.hs.dgsw.itdaserver.domain.user.entity.User;
 import lombok.RequiredArgsConstructor;
+import kr.hs.dgsw.itdaserver.global.exception.NotFoundException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 
 @Service
@@ -26,8 +28,10 @@ public class CommentInfo implements CommentService {
     }
 
     @Override
+    @Transactional
     public ReportComment updateComment(Long commentId, String comment){
-        ReportComment reportComment = reportCommentRepository.findById(commentId).orElseThrow();
+        ReportComment reportComment = reportCommentRepository.findById(commentId)
+                .orElseThrow(() -> new NotFoundException("댓글을 찾을 수 없습니다."));
         ReportComment updateComment = reportComment.update(comment);
 
         return updateComment;

@@ -2,7 +2,6 @@ package kr.hs.dgsw.itdaserver.domain.comment.domain.entity;
 
 
 import jakarta.persistence.*;
-import jakarta.transaction.Transactional;
 import kr.hs.dgsw.itdaserver.domain.report.entity.Report;
 import kr.hs.dgsw.itdaserver.domain.user.entity.User;
 import lombok.*;
@@ -37,7 +36,6 @@ public class ReportComment {
         this.user = user;
     }
 
-    @Transactional
     public ReportComment update(String comment){
         this.comment = comment;
         return this;

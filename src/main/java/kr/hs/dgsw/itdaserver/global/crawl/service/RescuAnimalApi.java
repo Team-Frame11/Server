@@ -2,6 +2,7 @@ package kr.hs.dgsw.itdaserver.global.crawl.service;
 
 
 
+import kr.hs.dgsw.itdaserver.global.config.RescueProperties;
 import kr.hs.dgsw.itdaserver.global.crawl.dto.response.RescueAnimalResponse;
 import kr.hs.dgsw.itdaserver.global.crawl.dto.response.main.RescueAnimalInfo;
 import kr.hs.dgsw.itdaserver.global.crawl.entity.Animal;
@@ -14,6 +15,7 @@ import kr.hs.dgsw.itdaserver.global.crawl.repository.RescueInfoRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.client.RestClient;
 
 import java.net.URI;
@@ -29,7 +31,8 @@ public class RescuAnimalApi implements RescuesAnimalService {
     private final AnimalRepository animalRepository;
     private final HealthRepository healthRepository;
     String url = "https://apis.data.go.kr/1543061/abandonmentPublicService_v2/abandonmentPublic_v2";
-    String serviceKey = "ZOKEUQnZgTkQrP3k4UDFal4%2FKNjEqn65q2vM7G18%2BaQ1h5UHXXCwnGp2zTor0FCb9PBY4e%2FZFSEKljjIpBzs5g%3D%3D";
+    private final RescueProperties rescueProperties;
+    private final TransactionTemplate transactionTemplate;
 
     private final RescueInfoRepository rescueInfoRepository;
     private static final int NUM_OF_ROWS = 100;
@@ -38,22 +41,23 @@ public class RescuAnimalApi implements RescuesAnimalService {
     private static final String NORMAL_RESULT_CODE = "00";
     private static final Set<String> RETRYABLE_RESULT_CODES = Set.of("01", "05", "23");
 
-    int totalPage = 1;
-    int page = 1;
-
-    int count = 0;
-    int check = 0;
 
     @Override
     public void fetchResueAnimals() throws Exception {
 
         log.info("조회 시작");
-        count = 0;
-        check = 0;
+        int totalPage;
+        int page = 1;
+        int count = 0;
+        int check = 0;
 
         RestClient restClient = RestClient.create();
 
         RescueAnimalResponse result = requestUrl(restClient, builderUrl(page, NUM_OF_ROWS));
+        if (!isNormalResponse(result, page)) {
+            log.error("첫 페이지 조회에 실패해 조회를 중단합니다.");
+            return;
+        }
 
         int totalCount = result.response().body().totalCount();
         totalPage = (int) Math.ceil((double) totalCount / NUM_OF_ROWS);
@@ -64,6 +68,9 @@ public class RescuAnimalApi implements RescuesAnimalService {
 
 
             RescueAnimalResponse response = requestUrl(restClient, builderUrl(i, NUM_OF_ROWS));
+            if (!isNormalResponse(response, i)) {
+                continue;
+            }
 
             var item =  response.response().body().items().item();
 
@@ -72,12 +79,15 @@ public class RescuAnimalApi implements RescuesAnimalService {
             }
             for(RescueAnimalInfo detail : item){
                 if(rescueInfoRepository.findByNumber(detail.noticeNo()).isEmpty()) {
-                    saveIfNew(detail);
-                    count++;
+                    try {
+                        transactionTemplate.executeWithoutResult(status -> saveIfNew(detail));
+                        count++;
+                    } catch (RuntimeException e) {
+                        log.warn("공고번호 " + detail.noticeNo() + " 저장 실패: " + e.getMessage());
+                    }
                 }
                 check++;
             }
-            totalPage++;
             Thread.sleep(REQUEST_PER_SECOND_GUARD_MS);
         }
 
@@ -85,7 +95,7 @@ public class RescuAnimalApi implements RescuesAnimalService {
     }
 
     private void saveIfNew(RescueAnimalInfo detail){
-        String sex = detail.sexCd().equals("M") ? "수컷" : "암컷";
+        String sex = "M".equals(detail.sexCd()) ? "수컷" : "F".equals(detail.sexCd()) ? "암컷" : "미상";
         Float weight = Float.parseFloat(detail.weight().replace("(Kg)", "").replace(",", ".").trim());
         Boolean neuterYn = detail.neuterYn().equals("Y") ? true : false;
 
@@ -102,21 +112,21 @@ public class RescuAnimalApi implements RescuesAnimalService {
         }
 
         RescueInfo rescueInfo = RescueInfo.builder()
-                        .number(detail.noticeNo()).location(detail.happenPlace()).center(detail.careNm()).organ(detail.orgNm()).centernumber(detail.careTel()).build();
+                        .number(fit(detail.noticeNo(), 50)).location(fit(detail.happenPlace(), 50)).center(fit(detail.careNm(), 50)).organ(fit(detail.orgNm(), 50)).centernumber(fit(detail.careTel(), 50)).build();
 
         rescueInfoRepository.save(rescueInfo);
 
         Animal animal = Animal.builder()
-                .photourl(detail.popfile1())
+                .photourl(fit(detail.popfile1(), 255))
                 .gender(sex)
-                .breed(detail.kindFullNm())
-                .color(detail.colorCd())
-                .age(detail.age())
+                .breed(fit(detail.kindFullNm(), 100))
+                .color(fit(detail.colorCd(), 50))
+                .age(fit(detail.age(), 50))
                 .weight(weight)
                 .neutering(neuterYn)
                 .rescueInfo(rescueInfo)
-                .upKind(detail.upKind())
-                .kindNm(detail.kindNm())
+                .upKind(fit(detail.upKind(), 10))
+                .kindNm(fit(detail.kindNm(), 50))
                 .build();
         animalRepository.save(animal);
 
@@ -127,7 +137,7 @@ public class RescuAnimalApi implements RescuesAnimalService {
 
     String builderUrl(int pageNo, int numOfRows){
         return url
-                + "?serviceKey=" + serviceKey
+                + "?serviceKey=" + rescueProperties.apiServiceKey()
                 + "&upr_cd=6270000"
                 + "&numOfRows=" + numOfRows
                 + "&pageNo=" + pageNo
@@ -144,5 +154,25 @@ public class RescuAnimalApi implements RescuesAnimalService {
 
 
         return response;
+    }
+
+    private boolean isNormalResponse(RescueAnimalResponse response, int pageNo) {
+        if (response == null || response.response() == null || response.response().body() == null) {
+            log.error(pageNo + "페이지 응답이 비어 있습니다.");
+            return false;
+        }
+        var header = response.response().header();
+        if (header != null && !NORMAL_RESULT_CODE.equals(header.resultCode())) {
+            log.error(pageNo + "페이지 조회 실패 (resultCode=" + header.resultCode() + ", resultMsg=" + header.resultMsg() + ")");
+            return false;
+        }
+        return true;
+    }
+
+    private static String fit(String value, int maxLength) {
+        if (value == null || value.length() <= maxLength) {
+            return value;
+        }
+        return value.substring(0, maxLength);
     }
 }

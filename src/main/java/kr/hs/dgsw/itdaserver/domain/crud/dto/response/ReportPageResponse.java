@@ -1,4 +1,4 @@
-package kr.hs.dgsw.itdaserver.domain.crud.dto.reponse;
+package kr.hs.dgsw.itdaserver.domain.crud.dto.response;
 
 import org.springframework.data.domain.Page;
 
