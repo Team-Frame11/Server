@@ -8,6 +8,7 @@ import java.util.Map;
 
 @JsonIgnoreProperties(ignoreUnknown = true)
 public record RescueAnimalBody(
+        @JsonProperty("header") RescueAnimalHeader header,
         @JsonProperty("body") RescueAnimalItems body
         ) {
 }

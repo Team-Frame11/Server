@@ -19,6 +19,10 @@ jwt:
 cors:
   allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173}
 
+rescue:
+  api-service-key: ${RESCUE_API_SERVICE_KEY:}
+  ai-server-url: ${AI_SERVER_URL:https://snowflake-reputably-dreamland.ngrok-free.dev/api/v1/ai/breed/analyze}
+
 auth:
   refresh-cookie:
     secure: ${REFRESH_TOKEN_COOKIE_SECURE:true}

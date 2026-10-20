@@ -2,7 +2,6 @@ package kr.hs.dgsw.itdaserver.global.crawl.entity;
 
 
 import jakarta.persistence.*;
-import jakarta.transaction.Transactional;
 import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;
@@ -51,12 +50,11 @@ public class Animal {
         this.kindNm = kindNm;
     }
 
-    @Transactional
     public void setBreed(String breed){
         this.breed = "[" + getUpKind() + "]" + " " + breed;
     }
 
-    public void setKindNm(String breed){
+    public void setKindNm(String kindNm){
         this.kindNm = kindNm;
     }
 }

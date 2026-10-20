@@ -1,15 +1,21 @@
 package kr.hs.dgsw.itdaserver.domain.crud.service;
 
 
-import kr.hs.dgsw.itdaserver.domain.crud.dto.reponse.ReportItemResponse;
-import kr.hs.dgsw.itdaserver.domain.crud.dto.reponse.ReportPageResponse;
-import kr.hs.dgsw.itdaserver.domain.crud.dto.reponse.ReportResponse;
+import kr.hs.dgsw.itdaserver.domain.crud.dto.response.ReportItemResponse;
+import kr.hs.dgsw.itdaserver.domain.crud.dto.response.ReportPageResponse;
+import kr.hs.dgsw.itdaserver.domain.crud.dto.response.ReportResponse;
 import kr.hs.dgsw.itdaserver.domain.crud.dto.request.ReportRequest;
 import kr.hs.dgsw.itdaserver.domain.crud.port.ReportService;
 import kr.hs.dgsw.itdaserver.domain.report.entity.Report;
 import kr.hs.dgsw.itdaserver.domain.report.repository.ReportRepository;
 import kr.hs.dgsw.itdaserver.domain.report.repository.ReportSpecification;
 import kr.hs.dgsw.itdaserver.domain.user.entity.User;
+import kr.hs.dgsw.itdaserver.domain.user.entity.UserRole;
+import kr.hs.dgsw.itdaserver.domain.user.repository.UserRepository;
+import kr.hs.dgsw.itdaserver.domain.comment.domain.repository.ReportCommentRepository;
+import kr.hs.dgsw.itdaserver.global.exception.NotFoundException;
+import org.springframework.security.access.AccessDeniedException;
+import java.util.Objects;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -23,6 +29,8 @@ import org.springframework.transaction.annotation.Transactional;
 public class ReportInfo implements ReportService {
 
     private final ReportRepository reportRepository;
+    private final ReportCommentRepository reportCommentRepository;
+    private final UserRepository userRepository;
 
     @Override
     public Report makeReport(User user, ReportRequest request){
@@ -58,5 +66,21 @@ public class ReportInfo implements ReportService {
                 .map(ReportItemResponse::from);
 
         return ReportPageResponse.from(result);
+    }
+
+    @Override
+    @Transactional
+    public void deleteReport(Long userId, Long reportId) {
+        Report report = reportRepository.findById(reportId)
+                .orElseThrow(() -> new NotFoundException("게시글을 찾을 수 없습니다."));
+        User requester = userRepository.findById(userId)
+                .orElseThrow(() -> new NotFoundException("사용자를 찾을 수 없습니다."));
+        boolean isOwner = report.getUser() != null && Objects.equals(report.getUser().getId(), userId);
+        boolean isAdmin = requester.getRole() == UserRole.ADMIN;
+        if (!isOwner && !isAdmin) {
+            throw new AccessDeniedException("본인이 작성한 글만 삭제할 수 있습니다.");
+        }
+        reportCommentRepository.deleteByReport(report);
+        reportRepository.delete(report);
     }
 }
