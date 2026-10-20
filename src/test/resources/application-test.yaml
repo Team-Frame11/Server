@@ -1,0 +1,15 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:itda;MODE=PostgreSQL;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: none
+  flyway:
+    enabled: false
+jwt:
+  secret: aTv3pLe+aiAAO388er/vaHJY4p+wpGfYGBhdS2gABi8=
+  access-token-expiration: 15m
+  refresh-token-expiration: 7d
