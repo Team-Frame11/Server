@@ -1,0 +1,8 @@
+CREATE TABLE health(
+    id BIGSERIAL PRIMARY KEY ,
+    animal_id BIGINT NOT NULL UNIQUE REFERENCES animals(id),
+    heart VARCHAR(50) NOT NULL ,
+    parvo VARCHAR(50) NOT NULL ,
+    corona VARCHAR(50) NOT NULL,
+    canine VARCHAR(50) NOT NULL
+)
