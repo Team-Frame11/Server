@@ -67,7 +67,10 @@ public class SecurityConfig {
                         "/auth/login",
                         "/auth/refresh",
                         "/auth/check-username",
-                        "/auth/logout"
+                        "/auth/logout",
+                        "/v3/api-docs/**",
+                        "/swagger-ui/**",
+                        "/swagger-ui.html"
                 ).permitAll()
                 .requestMatchers("/admin/**").hasRole("ADMIN")
                 .anyRequest().authenticated()

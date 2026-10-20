@@ -19,7 +19,7 @@ spring:
       host: ${REDIS_HOST:localhost}
       port: ${REDIS_PORT:6379}
 jwt:
-  secret: ${JWT_SECRET}
+  secret: ${JWT_SECRET:c29tZXNlY3JldGtleWZvcmhlbGxvMTIzNDU2Nzg5MDEyMzQ1Njc4OTAxMjM0NTY3ODkwMTI=}
   access-token-expiration: 15m
   refresh-token-expiration: 7d
 
@@ -37,3 +37,8 @@ auth:
 ai:
   server:
     url: ${MATCH_AI_SERVER_URL:https://snowflake-reputably-dreamland.ngrok-free.dev}
+
+springdoc:
+  swagger-ui:
+    tags-sorter: alpha
+    operations-sorter: alpha

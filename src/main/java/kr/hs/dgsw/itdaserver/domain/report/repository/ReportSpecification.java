@@ -1,7 +1,7 @@
 package kr.hs.dgsw.itdaserver.domain.report.repository;
 
 import jakarta.persistence.criteria.Predicate;
-import kr.hs.dgsw.itdaserver.domain.crud.dto.response.ReportResponse;
+import kr.hs.dgsw.itdaserver.domain.post.dto.response.ReportResponse;
 import kr.hs.dgsw.itdaserver.domain.report.entity.Report;
 import org.springframework.data.jpa.domain.Specification;
 
