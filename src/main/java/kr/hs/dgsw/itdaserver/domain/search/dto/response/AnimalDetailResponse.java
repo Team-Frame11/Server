@@ -1,8 +1,8 @@
 package kr.hs.dgsw.itdaserver.domain.search.dto.response;
 
-import kr.hs.dgsw.itdaserver.domain.animal.entity.Animal;
-import kr.hs.dgsw.itdaserver.domain.animal.entity.HealthInfo;
-import kr.hs.dgsw.itdaserver.domain.animal.entity.RescueInfo;
+import kr.hs.dgsw.itdaserver.global.crawl.entity.Animal;
+import kr.hs.dgsw.itdaserver.global.crawl.entity.Health;
+import kr.hs.dgsw.itdaserver.global.crawl.entity.RescueInfo;
 import lombok.Builder;
 import lombok.Getter;
 
@@ -17,7 +17,7 @@ public class AnimalDetailResponse {
     private String photoUrl;
     private String gender;
     private String color;
-    private Integer age;
+    private String age;
     private Double weight;
     private Boolean neutering;
 
@@ -27,29 +27,29 @@ public class AnimalDetailResponse {
     private String organ;
     private String centerNumber;
 
-    private Boolean heart;
-    private Boolean parvo;
-    private Boolean corona;
-    private Boolean canine;
+    private String heart;
+    private String parvo;
+    private String corona;
+    private String canine;
 
-    public static AnimalDetailResponse of(Animal animal, HealthInfo health, RescueInfo rescue) {
+    public static AnimalDetailResponse of(Animal animal, Health health, RescueInfo rescue) {
         return AnimalDetailResponse.builder()
                 .animalId(animal.getId())
-                .status(animal.getStatus())
-                .type(animal.getType())
+                .status(null)
+                .type(animal.getUpKind())
                 .breed(animal.getBreed())
-                .photoUrl(animal.getPhotoUrl())
+                .photoUrl(animal.getPhotourl())
                 .gender(animal.getGender())
                 .color(animal.getColor())
                 .age(animal.getAge())
-                .weight(animal.getWeight())
+                .weight(animal.getWeight() == null ? null : animal.getWeight().doubleValue())
                 .neutering(animal.getNeutering())
 
-                .noticeNumber(rescue != null ? rescue.getNoticeNumber() : null)
+                .noticeNumber(rescue != null ? rescue.getNumber() : null)
                 .location(rescue != null ? rescue.getLocation() : null)
                 .center(rescue != null ? rescue.getCenter() : null)
                 .organ(rescue != null ? rescue.getOrgan() : null)
-                .centerNumber(rescue != null ? rescue.getCenterNumber() : null)
+                .centerNumber(rescue != null ? rescue.getCenternumber() : null)
 
                 .heart(health != null ? health.getHeart() : null)
                 .parvo(health != null ? health.getParvo() : null)

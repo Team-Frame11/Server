@@ -1,6 +1,4 @@
-import kr.hs.dgsw.itdaserver.global.crawl.dto.AnimalDetail;
-import kr.hs.dgsw.itdaserver.global.crawl.dto.AnimalListItem;
-import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 import java.net.URI;
@@ -35,13 +33,12 @@ public class ListCrawlTest {
         HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
 
         ObjectMapper mapper = new ObjectMapper();
-        List<AnimalListItem> animalListItemList = mapper.readValue(response.body(), new TypeReference<List<AnimalListItem>>() {
-        });
+        JsonNode animalListItemList = mapper.readTree(response.body());
 
-        List<AnimalDetail> animalDetail = new ArrayList<>();
+        List<JsonNode> animalDetail = new ArrayList<>();
 
-        for(AnimalListItem item : animalListItemList){
-            String encodedId = URLEncoder.encode(item.notifynumber, StandardCharsets.UTF_8);
+        for(JsonNode item : animalListItemList){
+            String encodedId = URLEncoder.encode(item.path("notifynumber").asText(), StandardCharsets.UTF_8);
             String detailUrl = "https://pawinhand.net/bridge/animal/" + encodedId;
 
             HttpRequest detailRequest = HttpRequest.newBuilder()
@@ -52,10 +49,10 @@ public class ListCrawlTest {
 
             HttpResponse<String> detailResponse = client.send(detailRequest, HttpResponse.BodyHandlers.ofString());
 
-            AnimalDetail detail = mapper.readValue(detailResponse.body(), AnimalDetail.class);
+            JsonNode detail = mapper.readTree(detailResponse.body());
             animalDetail.add(detail);
 
-            System.out.println(detail.number + " / " + detail.breed + " / " + detail.color);
+            System.out.println(detail.path("number").asText() + " / " + detail.path("breed").asText() + " / " + detail.path("color").asText());
 
             Thread.sleep(300);
         }

@@ -3,13 +3,17 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 export POSTGRES_PASSWORD="$(openssl rand -hex 24)"
 container="itda-auth-verify-$(date +%s)-$$"
-cleanup() { docker rm -f "$container" >/dev/null 2>&1 || true; }
+redis_container="${container}-redis"
+cleanup() { docker rm -f "$container" "$redis_container" >/dev/null 2>&1 || true; }
 trap cleanup EXIT
 # This creates an isolated database and never connects to the running application DB.
 docker run --detach --rm --name "$container" \
   --publish 127.0.0.1::5432 \
   --env POSTGRES_DB=itda_test --env POSTGRES_USER=itda_test --env POSTGRES_PASSWORD \
   postgres:16-alpine >/dev/null
+docker run --detach --rm --name "$redis_container" --publish 127.0.0.1::6379 redis:8-alpine >/dev/null
+export REDIS_HOST=127.0.0.1
+export REDIS_PORT="$(docker port "$redis_container" 6379/tcp | sed 's/.*://')"
 ready=false
 for attempt in {1..30}; do
   if docker exec "$container" pg_isready -U itda_test -d itda_test >/dev/null 2>&1; then

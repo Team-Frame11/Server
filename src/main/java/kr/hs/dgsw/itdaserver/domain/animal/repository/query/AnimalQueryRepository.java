@@ -6,7 +6,7 @@ import com.querydsl.core.types.Predicate;
 import com.querydsl.core.types.dsl.BooleanExpression;
 import com.querydsl.jpa.impl.JPAQuery;
 import com.querydsl.jpa.impl.JPAQueryFactory;
-import kr.hs.dgsw.itdaserver.domain.animal.entity.Animal;
+import kr.hs.dgsw.itdaserver.global.crawl.entity.Animal;
 import kr.hs.dgsw.itdaserver.domain.search.dto.request.SearchRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -19,8 +19,8 @@ import org.springframework.util.StringUtils;
 import java.util.ArrayList;
 import java.util.List;
 
-import static kr.hs.dgsw.itdaserver.domain.animal.entity.QAnimal.animal;
-import static kr.hs.dgsw.itdaserver.domain.animal.entity.QRescueInfo.rescueInfo;
+import static kr.hs.dgsw.itdaserver.global.crawl.entity.QAnimal.animal;
+import static kr.hs.dgsw.itdaserver.global.crawl.entity.QRescueInfo.rescueInfo;
 
 @Repository
 @RequiredArgsConstructor
@@ -31,7 +31,7 @@ public class AnimalQueryRepository {
     public Page<Animal> findMatchingAnimals(SearchRequest request, Pageable pageable) {
         List<Animal> content = queryFactory
                 .selectFrom(animal)
-                .leftJoin(rescueInfo).on(rescueInfo.animal.eq(animal))
+                .leftJoin(animal.rescueInfo, rescueInfo)
                 .where(searchConditions(request))
                 .offset(pageable.getOffset())
                 .limit(pageable.getPageSize())
@@ -41,7 +41,7 @@ public class AnimalQueryRepository {
         JPAQuery<Long> countQuery = queryFactory
                 .select(animal.count())
                 .from(animal)
-                .leftJoin(rescueInfo).on(rescueInfo.animal.eq(animal))
+                .leftJoin(animal.rescueInfo, rescueInfo)
                 .where(searchConditions(request));
 
         return PageableExecutionUtils.getPage(content, pageable, countQuery::fetchOne);
@@ -67,14 +67,14 @@ public class AnimalQueryRepository {
         if (animalType == null || animalType.trim().isEmpty()) {
             return null;
         }
-        return animal.type.eq(animalType);
+        return animal.upKind.eq(animalType);
     }
 
     private BooleanExpression eqStatus(String status) {
         if (status == null || status.trim().isEmpty()) {
             return null;
         }
-        return animal.status.eq(status);
+        throw new IllegalArgumentException("현재 크롤링 데이터에는 status가 없어 상태 검색을 지원하지 않습니다.");
     }
 
     private BooleanExpression breedEq(String breed) {
@@ -87,18 +87,23 @@ public class AnimalQueryRepository {
         return animal.gender.eq(gender);
     }
 
+    private com.querydsl.core.types.dsl.NumberExpression<Integer> ageYears() {
+        return com.querydsl.core.types.dsl.Expressions.numberTemplate(Integer.class,
+                "function('itda_animal_age', {0})", animal.age);
+    }
+
     private BooleanExpression ageBetween(Integer minAge, Integer maxAge) {
         if (minAge == null && maxAge == null) return null;
-        if (minAge != null && maxAge != null) return animal.age.between(minAge, maxAge);
-        if (minAge != null) return animal.age.goe(minAge);
-        return animal.age.loe(maxAge);
+        if (minAge != null && maxAge != null) return ageYears().between(minAge, maxAge);
+        if (minAge != null) return ageYears().goe(minAge);
+        return ageYears().loe(maxAge);
     }
 
     private BooleanExpression weightBetween(Double minWeight, Double maxWeight) {
         if (minWeight == null && maxWeight == null) return null;
-        if (minWeight != null && maxWeight != null) return animal.weight.between(minWeight, maxWeight);
-        if (minWeight != null) return animal.weight.goe(minWeight);
-        return animal.weight.loe(maxWeight);
+        if (minWeight != null && maxWeight != null) return animal.weight.doubleValue().between(minWeight, maxWeight);
+        if (minWeight != null) return animal.weight.doubleValue().goe(minWeight);
+        return animal.weight.doubleValue().loe(maxWeight);
     }
 
     private BooleanExpression neuteringEq(Boolean neutering) {
@@ -138,7 +143,7 @@ public class AnimalQueryRepository {
 
             switch (order.getProperty()) {
                 case "age":
-                    orders.add(new OrderSpecifier<>(direction, animal.age).nullsLast());
+                    orders.add(new OrderSpecifier<>(direction, ageYears()).nullsLast());
                     break;
                 case "weight":
                     orders.add(new OrderSpecifier<>(direction, animal.weight).nullsLast());

@@ -2,7 +2,7 @@ package kr.hs.dgsw.itdaserver.domain.auth.service;
 
 import kr.hs.dgsw.itdaserver.domain.auth.dto.request.LoginRequest;
 import kr.hs.dgsw.itdaserver.domain.auth.exception.InvalidTokenException;
-import kr.hs.dgsw.itdaserver.domain.auth.repository.RefreshTokenRepository;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import kr.hs.dgsw.itdaserver.domain.user.entity.User;
 import kr.hs.dgsw.itdaserver.domain.user.repository.UserRepository;
 import kr.hs.dgsw.itdaserver.global.security.jwt.JwtProvider;
@@ -27,7 +27,7 @@ class AuthServiceRefreshTests {
     @Autowired
     private UserRepository userRepository;
     @Autowired
-    private RefreshTokenRepository refreshTokenRepository;
+    private StringRedisTemplate redis;
     @Autowired
     private JwtProvider jwtProvider;
     @Autowired
@@ -41,20 +41,21 @@ class AuthServiceRefreshTests {
         ));
         IssuedTokens initial = authService.login(new LoginRequest("rotation-user", "test-password"));
         String initialJti = jwtProvider.getTokenId(initial.refreshToken());
-        assertTrue(refreshTokenRepository.existsById(initialJti));
+        assertTrue(Boolean.TRUE.equals(redis.hasKey("refresh:" + user.getId() + ":" + initialJti)));
 
         IssuedTokens replacement = authService.refresh(initial.refreshToken());
         String replacementJti = jwtProvider.getTokenId(replacement.refreshToken());
         assertNotEquals(initialJti, replacementJti);
-        assertFalse(refreshTokenRepository.existsById(initialJti));
-        var stored = refreshTokenRepository.findById(replacementJti).orElseThrow();
-        assertEquals(user.getId(), stored.getUserId());
-        assertEquals(jwtProvider.getExpiration(replacement.refreshToken()), stored.getExpiresAt());
+        assertFalse(Boolean.TRUE.equals(redis.hasKey("refresh:" + user.getId() + ":" + initialJti)));
+        String replacementKey = "refresh:" + user.getId() + ":" + replacementJti;
+        assertEquals("1", redis.opsForValue().get(replacementKey));
+        long ttl = redis.getExpire(replacementKey);
+        assertTrue(ttl > 0 && ttl <= 604800);
 
         assertThrows(InvalidTokenException.class, () -> authService.refresh(initial.refreshToken()));
 
         IssuedTokens next = authService.refresh(replacement.refreshToken());
-        assertFalse(refreshTokenRepository.existsById(replacementJti));
-        assertTrue(refreshTokenRepository.existsById(jwtProvider.getTokenId(next.refreshToken())));
+        assertFalse(Boolean.TRUE.equals(redis.hasKey("refresh:" + user.getId() + ":" + replacementJti)));
+        assertTrue(Boolean.TRUE.equals(redis.hasKey("refresh:" + user.getId() + ":" + jwtProvider.getTokenId(next.refreshToken()))));
     }
 }

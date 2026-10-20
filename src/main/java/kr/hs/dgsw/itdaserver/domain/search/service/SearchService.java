@@ -1,11 +1,11 @@
 package kr.hs.dgsw.itdaserver.domain.search.service;
 
-import kr.hs.dgsw.itdaserver.domain.animal.entity.Animal;
-import kr.hs.dgsw.itdaserver.domain.animal.entity.HealthInfo;
-import kr.hs.dgsw.itdaserver.domain.animal.entity.RescueInfo;
-import kr.hs.dgsw.itdaserver.domain.animal.repository.AnimalRepository;
-import kr.hs.dgsw.itdaserver.domain.animal.repository.HealthInfoRepository;
-import kr.hs.dgsw.itdaserver.domain.animal.repository.RescueInfoRepository;
+import kr.hs.dgsw.itdaserver.global.crawl.entity.Animal;
+import kr.hs.dgsw.itdaserver.global.crawl.entity.Health;
+import kr.hs.dgsw.itdaserver.global.crawl.entity.RescueInfo;
+import kr.hs.dgsw.itdaserver.global.crawl.repository.AnimalRepository;
+import kr.hs.dgsw.itdaserver.global.crawl.repository.HealthRepository;
+import kr.hs.dgsw.itdaserver.global.crawl.repository.RescueInfoRepository;
 import kr.hs.dgsw.itdaserver.domain.animal.repository.query.AnimalQueryRepository;
 import kr.hs.dgsw.itdaserver.domain.search.dto.request.SearchRequest;
 import kr.hs.dgsw.itdaserver.domain.search.dto.response.AnimalDetailResponse;
@@ -23,8 +23,7 @@ public class SearchService {
 
     private final AnimalQueryRepository animalQueryRepository;
     private final AnimalRepository animalRepository;
-    private final HealthInfoRepository healthInfoRepository;
-    private final RescueInfoRepository rescueInfoRepository;
+    private final HealthRepository healthInfoRepository;
 
     public Page<SearchResponse> searchAnimals(SearchRequest request, Pageable pageable) {
         Page<Animal> animalPage = animalQueryRepository.findMatchingAnimals(request, pageable);
@@ -35,8 +34,8 @@ public class SearchService {
         Animal animal = animalRepository.findById(animalId)
                 .orElseThrow(() -> new IllegalArgumentException("해당 유기견 정보를 찾을 수 없습니다. ID: " + animalId));
 
-        HealthInfo health = healthInfoRepository.findById(animalId).orElse(null);
-        RescueInfo rescue = rescueInfoRepository.findById(animalId).orElse(null);
+        Health health = healthInfoRepository.findByAnimal(animal).orElse(null);
+        RescueInfo rescue = animal.getRescueInfo();
 
         return AnimalDetailResponse.of(animal, health, rescue);
     }

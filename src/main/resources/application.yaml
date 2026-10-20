@@ -1,3 +1,6 @@
+server:
+  port: 9090
+
 spring:
   application:
     name: itda-server
@@ -11,6 +14,10 @@ spring:
     open-in-view: false
   flyway:
     enabled: true
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
 jwt:
   secret: ${JWT_SECRET}
   access-token-expiration: 15m

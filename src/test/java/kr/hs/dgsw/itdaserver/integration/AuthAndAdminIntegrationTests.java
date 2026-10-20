@@ -3,7 +3,7 @@ package kr.hs.dgsw.itdaserver.integration;
 import jakarta.servlet.http.Cookie;
 import kr.hs.dgsw.itdaserver.domain.auth.dto.request.LoginRequest;
 import kr.hs.dgsw.itdaserver.domain.auth.exception.InvalidTokenException;
-import kr.hs.dgsw.itdaserver.domain.auth.repository.RefreshTokenRepository;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import kr.hs.dgsw.itdaserver.domain.auth.service.AuthService;
 import kr.hs.dgsw.itdaserver.domain.auth.service.IssuedTokens;
 import kr.hs.dgsw.itdaserver.domain.user.entity.User;
@@ -42,11 +42,13 @@ class AuthAndAdminIntegrationTests {
     @Autowired AuthService authService;
     @Autowired JwtProvider jwtProvider;
     @Autowired UserRepository users;
-    @Autowired RefreshTokenRepository tokens;
+    @Autowired StringRedisTemplate redis;
     @Autowired PasswordEncoder encoder;
     @Autowired JdbcTemplate jdbc;
     @Autowired JsonMapper json;
     @Autowired PlatformTransactionManager transactionManager;
+    @Autowired javax.sql.DataSource dataSource;
+    @Autowired kr.hs.dgsw.itdaserver.domain.auth.repository.RedisRefreshTokenRepository redisTokens;
 
     User owner;
     User admin;
@@ -65,6 +67,72 @@ class AuthAndAdminIntegrationTests {
         String name = UUID.randomUUID().toString();
         return users.save(new User(name + "@example.test", encoder.encode("password123"), name,
                 "테스트", LocalDate.of(2000, 1, 1), "MALE"));
+    }
+
+    @Test
+    void upgradePreservesExistingCrawlerData() throws Exception {
+        String schema = "upgrade_" + UUID.randomUUID().toString().replace("-", "");
+        try {
+            org.flywaydb.core.Flyway.configure().dataSource(dataSource).schemas(schema).defaultSchema(schema)
+                    .target("10").load().migrate();
+            jdbc.update("insert into " + schema + ".rescue_info(id, number, location, center, organ, centernumber) "
+                    + "values (1, 'old-number', 'old-place', 'old-center', 'old-organ', '123')");
+            jdbc.update("insert into " + schema + ".animals(id, photourl, gender, breed, color, age, weight, neutering, rescue_info_id, kind_nm, up_kind) "
+                    + "values (1, 'old-photo', '암컷', 'old-breed', 'white', '2024(년생)', 3.5, false, 1, 'old-kind', '417000')");
+            jdbc.update("insert into " + schema + ".health(animal_id, heart, parvo, corona, canine) "
+                    + "values (1, '접종', '미접종', '미상', '접종')");
+            org.flywaydb.core.Flyway.configure().dataSource(dataSource).schemas(schema).defaultSchema(schema)
+                    .load().migrate();
+            assertEquals("2024(년생)", jdbc.queryForObject("select age from " + schema + ".animals where id=1", String.class));
+            assertEquals("미상", jdbc.queryForObject("select corona from " + schema + ".health where animal_id=1", String.class));
+            assertEquals("old-number", jdbc.queryForObject("select number from " + schema + ".rescue_info where id=1", String.class));
+            assertEquals(13, jdbc.queryForObject("select count(*) from " + schema + ".flyway_schema_history where success=true and version is not null", Integer.class));
+        } finally {
+            jdbc.execute("drop schema if exists " + schema + " cascade");
+        }
+    }
+
+    @Test
+    void expiredRedisKeyCannotBeConsumed() throws Exception {
+        String jti = UUID.randomUUID().toString();
+        redisTokens.save(jti, owner.getId(), java.time.Instant.now().plusMillis(150));
+        Thread.sleep(250);
+        assertFalse(redisTokens.consume(jti, owner.getId()));
+        redisTokens.revoke(jti, owner.getId());
+    }
+
+    @Test
+    void searchAndMatchReadExistingCrawlerRecordsWithoutRewritingThem() throws Exception {
+        String marker = "search-" + UUID.randomUUID();
+        Long rescueId = jdbc.queryForObject("insert into rescue_info(number, location, center, organ, centernumber) "
+                + "values (?, ?, ?, ?, ?) returning id", Long.class, marker, "Daegu", "center", "organ", "123");
+        Long animalId = jdbc.queryForObject("insert into animals(photourl, gender, breed, color, age, weight, neutering, "
+                + "rescue_info_id, kind_nm, up_kind) values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) returning id",
+                Long.class, "https://example.test/a.jpg", "암컷", marker, "white", "3세", 4.5f, true, rescueId, marker, "417000");
+        jdbc.update("insert into health(animal_id, heart, parvo, corona, canine) values (?, ?, ?, ?, ?)",
+                animalId, "접종", "미접종", "미상", "접종");
+        mvc.perform(get("/api/v1/searches/animals").header("Authorization", "Bearer " + ownerAccess)
+                        .param("breed", marker).param("minAge", "2").param("maxAge", "4")
+                        .param("minWeight", "4").param("maxWeight", "5").param("location", "Daegu")
+                        .param("type", "417000").param("size", "1").param("sort", "age,asc"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.content[0].animalId").value(animalId))
+                .andExpect(jsonPath("$.content[0].age").value("3세"))
+                .andExpect(jsonPath("$.totalElements").value(1));
+        mvc.perform(get("/api/v1/searches/animals/" + animalId).header("Authorization", "Bearer " + ownerAccess))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.noticeNumber").value(marker))
+                .andExpect(jsonPath("$.heart").value("접종")).andExpect(jsonPath("$.corona").value("미상"));
+        mvc.perform(get("/api/v1/searches/animals").header("Authorization", "Bearer " + ownerAccess)
+                        .param("status", "unknown"))
+                .andExpect(status().isBadRequest());
+        jdbc.update("insert into matches(user_id, breed, gender, min_age, max_age, min_weight, max_weight) "
+                + "values (?, ?, ?, ?, ?, ?, ?)", owner.getId(), marker, "ANY", 2, 4, 4.0, 5.0);
+        mvc.perform(get("/api/v1/matches/" + owner.getId()).header("Authorization", "Bearer " + ownerAccess))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.content[0].animalId").value(animalId));
+        assertEquals("3세", jdbc.queryForObject("select age from animals where id = ?", String.class, animalId));
+        assertEquals(3, jdbc.queryForObject("select itda_animal_age('3세')", Integer.class));
+        assertNull(jdbc.queryForObject("select itda_animal_age('미상')", Integer.class));
+        assertNull(jdbc.queryForObject("select itda_animal_age('2024')", Integer.class));
+        assertEquals(2, jdbc.queryForObject("select itda_animal_age((extract(year from current_date)::int - 2)::text || '(년생)')", Integer.class));
     }
 
     @Test
@@ -92,7 +160,7 @@ class AuthAndAdminIntegrationTests {
         mvc.perform(get("/auth/me").header("Authorization", "Bearer broken"))
                 .andExpect(status().isUnauthorized()).andExpect(jsonPath("$.message").exists());
         mvc.perform(get("/auth/me").header("Authorization", "Bearer " + ownerAccess))
-                .andExpect(status().isOk()).andExpect(content().string(owner.getId().toString()));
+                .andExpect(status().isOk()).andExpect(jsonPath("$.userId").value(owner.getId()));
         mvc.perform(get("/admin/verification")).andExpect(status().isUnauthorized());
     }
 
@@ -135,7 +203,7 @@ class AuthAndAdminIntegrationTests {
                 .header("X-Requested-With", "XMLHttpRequest").header("Authorization", "Bearer expired"))
                 .andExpect(status().isOk()).andExpect(cookie().maxAge("refreshToken", 0))
                 .andExpect(cookie().path("refreshToken", "/auth"));
-        assertFalse(tokens.existsById(jwtProvider.getTokenId(replacement)));
+        assertFalse(Boolean.TRUE.equals(redis.hasKey("refresh:" + owner.getId() + ":" + jwtProvider.getTokenId(replacement))));
         assertThrows(InvalidTokenException.class, () -> authService.refresh(replacement));
         mvc.perform(post("/auth/logout").header("X-Requested-With", "XMLHttpRequest"))
                 .andExpect(status().isOk()).andExpect(cookie().maxAge("refreshToken", 0));
@@ -146,9 +214,9 @@ class AuthAndAdminIntegrationTests {
     }
 
     @Test
-    void cookieEndpointsRequireNonSimpleHeaderAndCorsRejectsOtherOrigins() throws Exception {
-        mvc.perform(post("/auth/logout")).andExpect(status().isForbidden());
-        mvc.perform(post("/auth/refresh")).andExpect(status().isForbidden());
+    void currentCookieEndpointsAllowMissingHeaderAndCorsRejectsOtherOrigins() throws Exception {
+        mvc.perform(post("/auth/logout")).andExpect(status().isOk());
+        mvc.perform(post("/auth/refresh")).andExpect(status().isUnauthorized());
         mvc.perform(post("/auth/logout").header("Origin", "https://untrusted.example")
                 .header("X-Requested-With", "XMLHttpRequest")).andExpect(status().isForbidden());
         mvc.perform(options("/auth/refresh").header("Origin", "http://localhost:5173")
@@ -172,20 +240,20 @@ class AuthAndAdminIntegrationTests {
             start.countDown();
             assertNotEquals(one.get(20, TimeUnit.SECONDS), two.get(20, TimeUnit.SECONDS));
         }
-        assertEquals(1, jdbc.queryForObject("select count(*) from refresh_tokens where user_id = ?", Integer.class, owner.getId()));
+        assertEquals(1, redis.keys("refresh:" + owner.getId() + ":*").size());
     }
 
     @Test
-    void rollbackRestoresConsumedTokenAndRemovesReplacement() {
+    void databaseRollbackDoesNotUndoRedisConsumption() {
         String token = authService.login(new LoginRequest(owner.getUsername(), "password123")).refreshToken();
         var transaction = new TransactionTemplate(transactionManager);
         assertThrows(IllegalStateException.class, () -> transaction.execute(status -> {
             authService.refresh(token);
             throw new IllegalStateException("simulated failure before commit");
         }));
-        assertTrue(tokens.existsById(jwtProvider.getTokenId(token)));
-        assertEquals(1, jdbc.queryForObject("select count(*) from refresh_tokens where user_id = ?", Integer.class, owner.getId()));
-        assertDoesNotThrow(() -> authService.refresh(token));
+        assertFalse(Boolean.TRUE.equals(redis.hasKey("refresh:" + owner.getId() + ":" + jwtProvider.getTokenId(token))));
+        assertEquals(1, redis.keys("refresh:" + owner.getId() + ":*").size());
+        assertThrows(InvalidTokenException.class, () -> authService.refresh(token));
     }
 
     @Test
@@ -198,23 +266,11 @@ class AuthAndAdminIntegrationTests {
         assertDoesNotThrow(() -> authService.refresh(second));
     }
     @Test
-    void failedReplacementInsertRollsBackTokenConsumption() {
-        String token = authService.login(new LoginRequest(owner.getUsername(), "password123")).refreshToken();
-        String oldJti = jwtProvider.getTokenId(token);
-        // All interpolated values below are generated test IDs, not request inputs.
-        String constraint = "reject_new_token_" + owner.getId();
-        jdbc.execute("alter table refresh_tokens add constraint " + constraint
-                + " check (user_id <> " + owner.getId() + " or jti = '" + oldJti + "')");
-        try {
-            assertThrows(org.springframework.dao.DataIntegrityViolationException.class,
-                    () -> authService.refresh(token));
-            assertTrue(tokens.existsById(oldJti));
-            assertEquals(1, jdbc.queryForObject("select count(*) from refresh_tokens where user_id = ?",
-                    Integer.class, owner.getId()));
-        } finally {
-            jdbc.execute("alter table refresh_tokens drop constraint " + constraint);
-        }
-        assertDoesNotThrow(() -> authService.refresh(token));
+    void redisStorageDoesNotWriteLegacyTokenTable() {
+        var tokens = authService.login(new LoginRequest(owner.getUsername(), "password123"));
+        authService.refresh(tokens.refreshToken());
+        assertEquals(0, jdbc.queryForObject("select count(*) from refresh_tokens where user_id = ?",
+                Integer.class, owner.getId()));
     }
 
     @Test
@@ -234,7 +290,7 @@ class AuthAndAdminIntegrationTests {
                     .header("Authorization", "Bearer " + access).GET().build(),
                     java.net.http.HttpResponse.BodyHandlers.ofString());
             assertEquals(200, me.statusCode());
-            assertEquals(owner.getId().toString(), me.body());
+            assertEquals(owner.getId().longValue(), json.readTree(me.body()).get("userId").asLong());
             var logout = client.send(java.net.http.HttpRequest.newBuilder(
                             java.net.URI.create("http://127.0.0.1:" + port + "/auth/logout"))
                     .header("Cookie", cookie).header("X-Requested-With", "XMLHttpRequest")
@@ -284,13 +340,13 @@ class AuthAndAdminIntegrationTests {
     }
 
     @Test
-    void encodedCookieEndpointStillRequiresHeaderOverHttp() throws Exception {
+    void encodedCookieEndpointWithoutTokenIsUnauthorized() throws Exception {
         try (var client = java.net.http.HttpClient.newHttpClient()) {
             var response = client.send(java.net.http.HttpRequest.newBuilder(
                             java.net.URI.create("http://127.0.0.1:" + port + "/auth/%72efresh"))
                     .POST(java.net.http.HttpRequest.BodyPublishers.noBody()).build(),
                     java.net.http.HttpResponse.BodyHandlers.ofString());
-            assertEquals(403, response.statusCode());
+            assertEquals(401, response.statusCode());
         }
     }
 

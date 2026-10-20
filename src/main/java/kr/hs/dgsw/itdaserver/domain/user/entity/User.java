@@ -1,27 +1,22 @@
 package kr.hs.dgsw.itdaserver.domain.user.entity;
 
+
 import jakarta.persistence.*;
-import lombok.*;
+import lombok.Getter;
 
 import java.time.LocalDate;
 
 @Entity
 @Table(name = "users")
 @Getter
-@NoArgsConstructor(access = AccessLevel.PROTECTED)
-@AllArgsConstructor
-@Builder
 public class User {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "id")
     private Long id;
 
-    @Column(nullable = false, unique = true)
     private String email;
 
-    @Column(nullable = false)
     private String passwordHash;
 
     private String username;
@@ -47,9 +42,5 @@ public class User {
         this.name = name;
         this.birth = birth;
         this.gender = gender;
-    }
-
-    public String getEmail(){
-        return email;
     }
 }

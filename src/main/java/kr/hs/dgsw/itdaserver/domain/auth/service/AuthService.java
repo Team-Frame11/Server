@@ -1,21 +1,19 @@
 package kr.hs.dgsw.itdaserver.domain.auth.service;
 
+import kr.hs.dgsw.itdaserver.domain.auth.repository.RedisRefreshTokenRepository;
 import org.springframework.transaction.annotation.Transactional;
 import kr.hs.dgsw.itdaserver.domain.auth.dto.request.LoginRequest;
 import kr.hs.dgsw.itdaserver.domain.auth.dto.request.SignupRequest;
-import kr.hs.dgsw.itdaserver.domain.auth.entity.RefreshToken;
 import kr.hs.dgsw.itdaserver.domain.auth.exception.DuplicateEmailException;
 import kr.hs.dgsw.itdaserver.domain.auth.exception.DuplicateUsernameException;
 import kr.hs.dgsw.itdaserver.domain.auth.exception.InvalidCredentialsException;
 import kr.hs.dgsw.itdaserver.domain.auth.exception.InvalidTokenException;
-import kr.hs.dgsw.itdaserver.domain.auth.repository.RefreshTokenRepository;
 import kr.hs.dgsw.itdaserver.domain.user.entity.User;
 import kr.hs.dgsw.itdaserver.domain.user.repository.UserRepository;
 import kr.hs.dgsw.itdaserver.global.security.jwt.JwtProvider;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
-import java.time.Instant;
 import java.util.UUID;
 
 @Service
@@ -26,9 +24,14 @@ public class AuthService {
 
     private final JwtProvider jwtProvider;
 
-    private final RefreshTokenRepository refreshTokenRepository;
+    private final RedisRefreshTokenRepository refreshTokenRepository;
 
-    public AuthService(UserRepository userRepository, PasswordEncoder passwordEncoder, JwtProvider jwtProvider, RefreshTokenRepository refreshTokenRepository) {
+    public AuthService(
+            UserRepository userRepository,
+            PasswordEncoder passwordEncoder,
+            JwtProvider jwtProvider,
+            RedisRefreshTokenRepository refreshTokenRepository
+    ) {
         this.refreshTokenRepository = refreshTokenRepository;
         this.jwtProvider = jwtProvider;
         this.userRepository = userRepository;
@@ -62,8 +65,11 @@ public class AuthService {
         String jti = UUID.randomUUID().toString();
         String accessToken = jwtProvider.createAccessToken(user.getId());
         String refreshToken = jwtProvider.createRefreshToken(user.getId(), jti);
-        RefreshToken refreshTokenEntity = new RefreshToken(jti, user.getId(), jwtProvider.getExpiration(refreshToken));
-        refreshTokenRepository.save(refreshTokenEntity);
+        refreshTokenRepository.save(
+                jti,
+                user.getId(),
+                jwtProvider.getExpiration(refreshToken)
+        );
         return new IssuedTokens(accessToken, refreshToken);
     }
     @Transactional
@@ -80,9 +86,9 @@ public class AuthService {
             throw new InvalidTokenException();
         }
 
-        int deleteCount = refreshTokenRepository.consumeToken(jti, userId, Instant.now());
+        boolean consumed = refreshTokenRepository.consume(jti, userId);
 
-        if (deleteCount != 1) {
+        if (!consumed) {
             throw new InvalidTokenException();
         }
 
@@ -91,11 +97,11 @@ public class AuthService {
         String newAccessToken = jwtProvider.createAccessToken(userId);
         String newRefreshToken = jwtProvider.createRefreshToken(userId, newJti);
 
-        RefreshToken refreshTokenEntity = new RefreshToken(
-                newJti, userId, jwtProvider.getExpiration(newRefreshToken)
+        refreshTokenRepository.save(
+                newJti,
+                userId,
+                jwtProvider.getExpiration(newRefreshToken)
         );
-        refreshTokenRepository.save(refreshTokenEntity);
-
         return new IssuedTokens(newAccessToken, newRefreshToken);
     }
 
@@ -119,7 +125,7 @@ public class AuthService {
             return;
         }
         if (jti != null && !jti.isBlank()) {
-            refreshTokenRepository.revokeToken(jti, userId);
+            refreshTokenRepository.revoke(jti, userId);
         }
     }
 }

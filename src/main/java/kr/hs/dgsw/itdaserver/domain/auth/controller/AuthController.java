@@ -5,6 +5,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import kr.hs.dgsw.itdaserver.domain.auth.dto.request.LoginRequest;
 import kr.hs.dgsw.itdaserver.domain.auth.dto.request.SignupRequest;
+import kr.hs.dgsw.itdaserver.domain.auth.dto.response.MeResponse;
 import kr.hs.dgsw.itdaserver.domain.auth.dto.response.MessageResponse;
 import kr.hs.dgsw.itdaserver.domain.auth.dto.response.TokenResponse;
 import kr.hs.dgsw.itdaserver.domain.auth.dto.response.UsernameAvailabilityResponse;
@@ -84,11 +85,11 @@ public class AuthController {
     }
 
     @GetMapping("/auth/me")
-    public Long me(
+    public MeResponse me(
             @AuthenticationPrincipal
             Long userId
     ) {
-        return userId;
+        return new MeResponse(userId);
     }
 
     @GetMapping("/auth/check-username")

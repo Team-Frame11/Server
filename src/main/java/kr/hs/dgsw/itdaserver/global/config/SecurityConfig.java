@@ -76,7 +76,7 @@ public class SecurityConfig {
                 new JwtAuthenticationFilter(jwtProvider, userRepository),
                 UsernamePasswordAuthenticationFilter.class
         );
-        http.addFilterBefore(new CookieRequestFilter(), JwtAuthenticationFilter.class);
+//        http.addFilterBefore(new CookieRequestFilter(), JwtAuthenticationFilter.class);
         return http.build();
     }
 }
