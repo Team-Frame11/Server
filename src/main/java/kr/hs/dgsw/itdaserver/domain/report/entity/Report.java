@@ -59,13 +59,16 @@ public class Report {
     @Column(name = "type")
     private String type;
 
+    @Column(name = "image_url")
+    private String imageUrl;
+
     @ManyToOne
     @JoinColumn(name = "user_id")
     private User user;
 
     @Builder
     public Report(String breed, String gender, int age, float weight, String color, String comment,
-                  String location, String contact, String content, String type, User user){
+                  String location, String contact, String content, String type, String imageUrl, User user){
         this.breed = breed;
         this.gender = gender;
         this.age =age;
@@ -76,10 +79,11 @@ public class Report {
         this.contact = contact;
         this.content = content;
         this.type = type;
+        this.imageUrl = imageUrl;
         this.user = user;
     }
 
-    public Report update(ReportRequest request){
+    public Report update(ReportRequest request, String imageUrl){
         this.breed = request.breed();
         this.gender = request.gender();
         this.age = request.age();
@@ -90,7 +94,7 @@ public class Report {
         this.contact = request.contact();
         this.content = request.content();
         this.type = request.type();
-
+        this.imageUrl = imageUrl;
         return this;
     }
 }

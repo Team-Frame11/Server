@@ -1,5 +1,6 @@
 package kr.hs.dgsw.itdaserver.domain.animal.search.service;
 
+import kr.hs.dgsw.itdaserver.global.exception.NotFoundException;
 import kr.hs.dgsw.itdaserver.global.crawl.entity.Animal;
 import kr.hs.dgsw.itdaserver.global.crawl.entity.Health;
 import kr.hs.dgsw.itdaserver.global.crawl.entity.RescueInfo;
@@ -31,7 +32,7 @@ public class SearchService {
 
     public AnimalDetailResponse getAnimalDetail(Long animalId) {
         Animal animal = animalRepository.findById(animalId)
-                .orElseThrow(() -> new IllegalArgumentException("해당 유기견 정보를 찾을 수 없습니다. ID: " + animalId));
+                .orElseThrow(() -> new NotFoundException("해당 유기견 정보를 찾을 수 없습니다. ID: " + animalId));
 
         Health health = healthInfoRepository.findByAnimal(animal).orElse(null);
         RescueInfo rescue = animal.getRescueInfo();

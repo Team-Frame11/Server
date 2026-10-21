@@ -1,5 +1,6 @@
 package kr.hs.dgsw.itdaserver.domain.animal.match.service;
 
+import kr.hs.dgsw.itdaserver.global.exception.NotFoundException;
 import kr.hs.dgsw.itdaserver.domain.animal.repository.query.AnimalQueryRepository;
 import kr.hs.dgsw.itdaserver.domain.animal.match.dto.request.MatchRequest;
 import kr.hs.dgsw.itdaserver.domain.animal.match.dto.response.MatchResponse;
@@ -53,7 +54,7 @@ public class MatchService {
                 );
             } else {
                 User user = userRepository.findById(userId)
-                        .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 유저입니다."));
+                        .orElseThrow(() -> new NotFoundException("존재하지 않는 유저입니다."));
 
                 Match newMatch = Match.builder()
                         .user(user)
@@ -73,7 +74,7 @@ public class MatchService {
     @Transactional(readOnly = true)
     public Page<SearchResponse> getMatchResult(Long userId, Pageable pageable) {
         Match match = matchRepository.findByUserId(userId)
-                .orElseThrow(() -> new IllegalArgumentException("인터뷰 결과가 존재하지 않습니다."));
+                .orElseThrow(() -> new NotFoundException("인터뷰 결과가 존재하지 않습니다."));
 
         SearchRequest searchRequest = SearchRequest.from(match);
 
