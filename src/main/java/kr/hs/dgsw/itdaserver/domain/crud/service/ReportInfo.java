@@ -14,6 +14,8 @@ import kr.hs.dgsw.itdaserver.domain.user.entity.UserRole;
 import kr.hs.dgsw.itdaserver.domain.user.repository.UserRepository;
 import kr.hs.dgsw.itdaserver.domain.comment.domain.repository.ReportCommentRepository;
 import kr.hs.dgsw.itdaserver.global.exception.NotFoundException;
+import kr.hs.dgsw.itdaserver.domain.s3ImageStorage.ImageStorage;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.security.access.AccessDeniedException;
 import java.util.Objects;
 import lombok.RequiredArgsConstructor;
@@ -31,6 +33,7 @@ public class ReportInfo implements ReportService {
     private final ReportRepository reportRepository;
     private final ReportCommentRepository reportCommentRepository;
     private final UserRepository userRepository;
+    private final ImageStorage imageStorage;
 
     @Override
     public Report makeReport(User user, ReportRequest request, String imageUrl){
@@ -49,6 +52,23 @@ public class ReportInfo implements ReportService {
                 user(user).
                 build();
         reportRepository.save(report);
+        return report;
+    }
+
+    @Override
+    @Transactional
+    public Report updateReport(Long userId, Long reportId, ReportRequest request, MultipartFile image){
+        Report report = reportRepository.findById(reportId)
+                .orElseThrow(() -> new NotFoundException("게시글을 찾을 수 없습니다."));
+        if (report.getUser() == null || !Objects.equals(report.getUser().getId(), userId)) {
+            throw new AccessDeniedException("본인이 작성한 글만 수정할 수 있습니다.");
+        }
+        String oldImageUrl = report.getImageUrl();
+        String imageUrl = (image == null || image.isEmpty()) ? oldImageUrl : imageStorage.save(image);
+        report.update(request, imageUrl);
+        if (!Objects.equals(oldImageUrl, imageUrl)) {
+            imageStorage.delete(oldImageUrl);
+        }
         return report;
     }
 
@@ -83,5 +103,6 @@ public class ReportInfo implements ReportService {
         }
         reportCommentRepository.deleteByReport(report);
         reportRepository.delete(report);
+        imageStorage.delete(report.getImageUrl());
     }
 }

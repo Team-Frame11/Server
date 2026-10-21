@@ -79,7 +79,7 @@ public class AnimalQueryRepository {
 
     private BooleanExpression breedEq(String breed) {
         if (!StringUtils.hasText(breed)) return null;
-        return animal.breed.eq(breed);
+        return animal.kindNm.eq(breed);
     }
 
     private BooleanExpression genderEq(String gender) {

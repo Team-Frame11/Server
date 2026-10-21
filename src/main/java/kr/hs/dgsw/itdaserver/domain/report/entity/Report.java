@@ -84,7 +84,7 @@ public class Report {
         this.user = user;
     }
 
-    public Report update(ReportRequest request){
+    public Report update(ReportRequest request, String imageUrl){
         this.breed = request.breed();
         this.gender = request.gender();
         this.age = request.age();
@@ -95,7 +95,7 @@ public class Report {
         this.contact = request.contact();
         this.content = request.content();
         this.type = request.type();
-
+        this.imageUrl = imageUrl;
         return this;
     }
 }

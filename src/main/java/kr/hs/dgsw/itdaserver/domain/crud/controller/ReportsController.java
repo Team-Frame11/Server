@@ -61,6 +61,16 @@ public class ReportsController {
         return ResponseEntity.status(201).body(ReportItemResponse.from(report));
     }
 
+    @PutMapping("/update/{id}")
+    public ResponseEntity<ReportItemResponse> updateReport(@AuthenticationPrincipal Long userId,
+                                                           @RequestPart("post") String post,
+                                                           @RequestPart(value = "image", required = false) MultipartFile image,
+                                                           @PathVariable Long id){
+        ReportRequest request = parseReportRequest(post);
+        Report report = reportService.updateReport(userId, id, request, image);
+        return ResponseEntity.ok(ReportItemResponse.from(report));
+    }
+
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteReport(@AuthenticationPrincipal Long userId, @PathVariable Long id){
         reportService.deleteReport(userId, id);
