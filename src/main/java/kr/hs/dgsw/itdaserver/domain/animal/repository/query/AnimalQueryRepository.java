@@ -7,7 +7,7 @@ import com.querydsl.core.types.dsl.BooleanExpression;
 import com.querydsl.jpa.impl.JPAQuery;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import kr.hs.dgsw.itdaserver.global.crawl.entity.Animal;
-import kr.hs.dgsw.itdaserver.domain.search.dto.request.SearchRequest;
+import kr.hs.dgsw.itdaserver.domain.animal.search.dto.request.SearchRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
