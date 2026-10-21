@@ -2,6 +2,7 @@ package kr.hs.dgsw.itdaserver.global.crawl.service;
 
 
 
+import kr.hs.dgsw.itdaserver.domain.s3ImageStorage.ImageStorage;
 import kr.hs.dgsw.itdaserver.global.config.RescueProperties;
 import kr.hs.dgsw.itdaserver.global.crawl.dto.response.RescueAnimalResponse;
 import kr.hs.dgsw.itdaserver.global.crawl.dto.response.main.RescueAnimalInfo;
@@ -14,6 +15,8 @@ import kr.hs.dgsw.itdaserver.global.crawl.repository.HealthRepository;
 import kr.hs.dgsw.itdaserver.global.crawl.repository.RescueInfoRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.client.RestClient;
@@ -30,6 +33,8 @@ public class RescuAnimalApi implements RescuesAnimalService {
 
     private final AnimalRepository animalRepository;
     private final HealthRepository healthRepository;
+    private final RestClient restClient;
+    private final ImageStorage imageStorage;
     String url = "https://apis.data.go.kr/1543061/abandonmentPublicService_v2/abandonmentPublic_v2";
     private final RescueProperties rescueProperties;
     private final TransactionTemplate transactionTemplate;
@@ -80,7 +85,9 @@ public class RescuAnimalApi implements RescuesAnimalService {
             for(RescueAnimalInfo detail : item){
                 if(rescueInfoRepository.findByNumber(detail.noticeNo()).isEmpty()) {
                     try {
-                        transactionTemplate.executeWithoutResult(status -> saveIfNew(detail));
+                        String s3url =  savePicture(detail.popfile1());
+
+                        transactionTemplate.executeWithoutResult(status -> saveIfNew(detail, s3url));
                         count++;
                     } catch (RuntimeException e) {
                         log.warn("공고번호 " + detail.noticeNo() + " 저장 실패: " + e.getMessage());
@@ -94,7 +101,20 @@ public class RescuAnimalApi implements RescuesAnimalService {
         log.info("조회 끝 발견된 동물: " + check + ", 새로 가져온 동물: " + count);
     }
 
-    private void saveIfNew(RescueAnimalInfo detail){
+    private String savePicture(String photoUrl){
+        ResponseEntity<byte[]> photo = RestClient.create().get()
+                .uri(URI.create(photoUrl))
+                .retrieve()
+                .toEntity(byte[].class);
+        MediaType type = photo.getHeaders().getContentType();
+        String contentType = type.getType() + "/" + type.getSubtype();
+        return imageStorage.upload(photo.getBody(), contentType, "animals");
+    }
+
+    private void saveIfNew(RescueAnimalInfo detail, String s3photorul){
+
+
+
         String sex = "M".equals(detail.sexCd()) ? "수컷" : "F".equals(detail.sexCd()) ? "암컷" : "미상";
         Float weight = Float.parseFloat(detail.weight().replace("(Kg)", "").replace(",", ".").trim());
         Boolean neuterYn = detail.neuterYn().equals("Y") ? true : false;
@@ -117,7 +137,7 @@ public class RescuAnimalApi implements RescuesAnimalService {
         rescueInfoRepository.save(rescueInfo);
 
         Animal animal = Animal.builder()
-                .photourl(fit(detail.popfile1(), 255))
+                .photourl(fit(s3photorul, 255))
                 .gender(sex)
                 .breed(fit(detail.kindFullNm(), 100))
                 .color(fit(detail.colorCd(), 50))

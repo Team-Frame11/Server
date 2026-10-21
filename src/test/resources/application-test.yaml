@@ -9,7 +9,9 @@ spring:
       ddl-auto: none
   flyway:
     enabled: false
+
 jwt:
   secret: aTv3pLe+aiAAO388er/vaHJY4p+wpGfYGBhdS2gABi8=
   access-token-expiration: 15m
   refresh-token-expiration: 7d
+

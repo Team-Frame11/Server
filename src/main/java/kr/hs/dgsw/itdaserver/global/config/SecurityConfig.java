@@ -71,7 +71,6 @@ public class SecurityConfig {
                         "/auth/logout"
                 ).permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/rescue/breed/callback").permitAll()
-                .requestMatchers(HttpMethod.GET, "/uploads/**").permitAll()
                 .requestMatchers("/api/rescue/crawl", "/api/rescue/breed/change").hasRole("ADMIN")
                 .requestMatchers("/admin/**").hasRole("ADMIN")
                 .anyRequest().authenticated()

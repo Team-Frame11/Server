@@ -42,3 +42,8 @@ auth:
 ai:
   server:
     url: ${MATCH_AI_SERVER_URL:https://snowflake-reputably-dreamland.ngrok-free.dev}
+
+aws:
+  s3:
+    bucket: ${AWS_S3_BUCKET}
+    region: ${AWS_REGION:ap-northeast-2}

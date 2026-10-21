@@ -11,7 +11,7 @@ import kr.hs.dgsw.itdaserver.domain.report.repository.ReportRepository;
 import kr.hs.dgsw.itdaserver.domain.user.entity.User;
 import kr.hs.dgsw.itdaserver.domain.user.repository.UserRepository;
 import jakarta.validation.Validator;
-import kr.hs.dgsw.itdaserver.domain.crud.service.ReportImageStorage;
+import kr.hs.dgsw.itdaserver.domain.s3ImageStorage.ImageStorage;
 import org.springframework.http.MediaType;
 import org.springframework.web.multipart.MultipartFile;
 import tools.jackson.core.JacksonException;
@@ -31,7 +31,7 @@ public class ReportsController {
     private final ReportService reportService;
     private final ReportRepository reportRepository;
     private final UserRepository userRepository;
-    private final ReportImageStorage reportImageStorage;
+    private final ImageStorage imageStorage;
     private final JsonMapper jsonMapper;
     private final Validator validator;
 
@@ -55,7 +55,7 @@ public class ReportsController {
         ReportRequest request = parseReportRequest(post);
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new NotFoundException("사용자를 찾을 수 없습니다."));
-        String imageUrl = reportImageStorage.save(image);
+        String imageUrl = imageStorage.save(image);
         Report report = reportService.makeReport(user, request, imageUrl);
 
         return ResponseEntity.status(201).body(ReportItemResponse.from(report));
