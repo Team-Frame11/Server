@@ -1,6 +1,6 @@
 package kr.hs.dgsw.itdaserver.domain.comment.dto.response;
 
-import kr.hs.dgsw.itdaserver.domain.comment.domain.entity.ReportComment;
+import kr.hs.dgsw.itdaserver.domain.comment.entity.ReportComment;
 
 import java.util.List;
 

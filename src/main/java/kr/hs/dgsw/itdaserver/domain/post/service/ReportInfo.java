@@ -6,15 +6,15 @@ import kr.hs.dgsw.itdaserver.domain.post.dto.response.ReportPageResponse;
 import kr.hs.dgsw.itdaserver.domain.post.dto.response.ReportResponse;
 import kr.hs.dgsw.itdaserver.domain.post.dto.request.ReportRequest;
 import kr.hs.dgsw.itdaserver.domain.post.port.ReportService;
-import kr.hs.dgsw.itdaserver.domain.report.entity.Report;
-import kr.hs.dgsw.itdaserver.domain.report.repository.ReportRepository;
-import kr.hs.dgsw.itdaserver.domain.report.repository.ReportSpecification;
+import kr.hs.dgsw.itdaserver.domain.post.entity.Report;
+import kr.hs.dgsw.itdaserver.domain.post.repository.ReportRepository;
+import kr.hs.dgsw.itdaserver.domain.post.repository.ReportSpecification;
 import kr.hs.dgsw.itdaserver.domain.user.entity.User;
 import kr.hs.dgsw.itdaserver.domain.user.entity.UserRole;
 import kr.hs.dgsw.itdaserver.domain.user.repository.UserRepository;
-import kr.hs.dgsw.itdaserver.domain.comment.domain.repository.ReportCommentRepository;
+import kr.hs.dgsw.itdaserver.domain.comment.repository.ReportCommentRepository;
 import kr.hs.dgsw.itdaserver.global.exception.NotFoundException;
-import kr.hs.dgsw.itdaserver.domain.s3ImageStorage.ImageStorage;
+import kr.hs.dgsw.itdaserver.global.s3.ImageStorage;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.web.multipart.MultipartFile;
@@ -110,6 +110,11 @@ public class ReportInfo implements ReportService {
         }
         reportCommentRepository.deleteByReport(report);
         reportRepository.delete(report);
-        imageStorage.delete(report.getImageUrl());
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCommit(){
+                imageStorage.delete(report.getImageUrl());
+            }
+        });
     }
 }

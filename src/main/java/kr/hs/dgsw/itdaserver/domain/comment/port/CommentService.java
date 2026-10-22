@@ -1,7 +1,7 @@
 package kr.hs.dgsw.itdaserver.domain.comment.port;
 
-import kr.hs.dgsw.itdaserver.domain.comment.domain.entity.ReportComment;
-import kr.hs.dgsw.itdaserver.domain.report.entity.Report;
+import kr.hs.dgsw.itdaserver.domain.comment.entity.ReportComment;
+import kr.hs.dgsw.itdaserver.domain.post.entity.Report;
 import kr.hs.dgsw.itdaserver.domain.user.entity.User;
 
 public interface CommentService {

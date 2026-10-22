@@ -1,8 +1,8 @@
 package kr.hs.dgsw.itdaserver.domain.animal.search.dto.response;
 
-import kr.hs.dgsw.itdaserver.global.crawl.entity.Animal;
-import kr.hs.dgsw.itdaserver.global.crawl.entity.Health;
-import kr.hs.dgsw.itdaserver.global.crawl.entity.RescueInfo;
+import kr.hs.dgsw.itdaserver.domain.animal.crawl.entity.Animal;
+import kr.hs.dgsw.itdaserver.domain.animal.crawl.entity.Health;
+import kr.hs.dgsw.itdaserver.domain.animal.crawl.entity.RescueInfo;
 import lombok.Builder;
 import lombok.Getter;
 

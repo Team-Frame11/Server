@@ -6,7 +6,7 @@ import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
 import kr.hs.dgsw.itdaserver.domain.auth.exception.InvalidTokenException;
-import kr.hs.dgsw.itdaserver.global.config.JwtProperties;
+import kr.hs.dgsw.itdaserver.global.security.jwt.JwtProperties;
 import org.springframework.stereotype.Component;
 
 import javax.crypto.SecretKey;

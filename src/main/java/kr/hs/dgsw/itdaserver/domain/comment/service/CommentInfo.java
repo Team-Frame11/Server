@@ -1,9 +1,9 @@
 package kr.hs.dgsw.itdaserver.domain.comment.service;
 
-import kr.hs.dgsw.itdaserver.domain.comment.domain.entity.ReportComment;
-import kr.hs.dgsw.itdaserver.domain.comment.domain.repository.ReportCommentRepository;
+import kr.hs.dgsw.itdaserver.domain.comment.entity.ReportComment;
+import kr.hs.dgsw.itdaserver.domain.comment.repository.ReportCommentRepository;
 import kr.hs.dgsw.itdaserver.domain.comment.port.CommentService;
-import kr.hs.dgsw.itdaserver.domain.report.entity.Report;
+import kr.hs.dgsw.itdaserver.domain.post.entity.Report;
 import kr.hs.dgsw.itdaserver.domain.user.entity.User;
 import lombok.RequiredArgsConstructor;
 import kr.hs.dgsw.itdaserver.global.exception.NotFoundException;

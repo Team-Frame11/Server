@@ -6,7 +6,7 @@ import com.querydsl.core.types.Predicate;
 import com.querydsl.core.types.dsl.BooleanExpression;
 import com.querydsl.jpa.impl.JPAQuery;
 import com.querydsl.jpa.impl.JPAQueryFactory;
-import kr.hs.dgsw.itdaserver.global.crawl.entity.Animal;
+import kr.hs.dgsw.itdaserver.domain.animal.crawl.entity.Animal;
 import kr.hs.dgsw.itdaserver.domain.animal.search.dto.request.SearchRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -19,8 +19,8 @@ import org.springframework.util.StringUtils;
 import java.util.ArrayList;
 import java.util.List;
 
-import static kr.hs.dgsw.itdaserver.global.crawl.entity.QAnimal.animal;
-import static kr.hs.dgsw.itdaserver.global.crawl.entity.QRescueInfo.rescueInfo;
+import static kr.hs.dgsw.itdaserver.domain.animal.crawl.entity.QAnimal.animal;
+import static kr.hs.dgsw.itdaserver.domain.animal.crawl.entity.QRescueInfo.rescueInfo;
 
 @Repository
 @RequiredArgsConstructor

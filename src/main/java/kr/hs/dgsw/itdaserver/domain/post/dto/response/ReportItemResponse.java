@@ -1,6 +1,6 @@
 package kr.hs.dgsw.itdaserver.domain.post.dto.response;
 
-import kr.hs.dgsw.itdaserver.domain.report.entity.Report;
+import kr.hs.dgsw.itdaserver.domain.post.entity.Report;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.time.LocalDateTime;

@@ -3,14 +3,14 @@ package kr.hs.dgsw.itdaserver.domain.comment.controller;
 
 
 
-import kr.hs.dgsw.itdaserver.domain.comment.domain.entity.ReportComment;
-import kr.hs.dgsw.itdaserver.domain.comment.domain.repository.ReportCommentRepository;
+import kr.hs.dgsw.itdaserver.domain.comment.entity.ReportComment;
+import kr.hs.dgsw.itdaserver.domain.comment.repository.ReportCommentRepository;
 import kr.hs.dgsw.itdaserver.domain.comment.port.CommentService;
 import kr.hs.dgsw.itdaserver.domain.comment.dto.request.CreateCommentRequest;
 import kr.hs.dgsw.itdaserver.domain.comment.dto.response.CommentListResponse;
 import kr.hs.dgsw.itdaserver.domain.comment.dto.response.CommentResponse;
-import kr.hs.dgsw.itdaserver.domain.report.entity.Report;
-import kr.hs.dgsw.itdaserver.domain.report.repository.ReportRepository;
+import kr.hs.dgsw.itdaserver.domain.post.entity.Report;
+import kr.hs.dgsw.itdaserver.domain.post.repository.ReportRepository;
 import kr.hs.dgsw.itdaserver.domain.user.entity.User;
 import kr.hs.dgsw.itdaserver.domain.user.repository.UserRepository;
 import jakarta.validation.Valid;
