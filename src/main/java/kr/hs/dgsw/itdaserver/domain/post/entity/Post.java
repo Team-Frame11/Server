@@ -2,7 +2,7 @@ package kr.hs.dgsw.itdaserver.domain.post.entity;
 
 
 import jakarta.persistence.*;
-import kr.hs.dgsw.itdaserver.domain.post.dto.request.ReportRequest;
+import kr.hs.dgsw.itdaserver.domain.post.dto.request.PostRequest;
 import kr.hs.dgsw.itdaserver.domain.user.entity.User;
 import lombok.*;
 import jakarta.persistence.EntityListeners;
@@ -18,7 +18,7 @@ import java.time.LocalDateTime;
 @EntityListeners(AuditingEntityListener.class)
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 
-public class Report {
+public class Post {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -67,7 +67,7 @@ public class Report {
     private User user;
 
     @Builder
-    public Report(String breed, String gender, int age, float weight, String color, String comment,
+    public Post(String breed, String gender, int age, float weight, String color, String comment,
                   String location, String contact, String content, String type, String imageUrl, User user){
         this.breed = breed;
         this.gender = gender;
@@ -83,7 +83,7 @@ public class Report {
         this.user = user;
     }
 
-    public Report update(ReportRequest request, String imageUrl){
+    public Post update(PostRequest request, String imageUrl){
         this.breed = request.breed();
         this.gender = request.gender();
         this.age = request.age();

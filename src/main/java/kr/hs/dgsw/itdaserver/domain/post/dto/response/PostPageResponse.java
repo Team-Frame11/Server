@@ -4,15 +4,15 @@ import org.springframework.data.domain.Page;
 
 import java.util.List;
 
-public record ReportPageResponse(
-        List<ReportItemResponse> items,
+public record PostPageResponse(
+        List<PostItemResponse> items,
         int page,
         int size,
         long totalElements,
         int totalPages
 ) {
-    public static ReportPageResponse from(Page<ReportItemResponse> page) {
-        return new ReportPageResponse(
+    public static PostPageResponse from(Page<PostItemResponse> page) {
+        return new PostPageResponse(
                 page.getContent(),
                 page.getNumber(),
                 page.getSize(),

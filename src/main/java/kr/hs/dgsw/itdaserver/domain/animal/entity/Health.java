@@ -1,4 +1,4 @@
-package kr.hs.dgsw.itdaserver.domain.animal.crawl.entity;
+package kr.hs.dgsw.itdaserver.domain.animal.entity;
 
 
 import jakarta.persistence.*;
@@ -18,7 +18,7 @@ public class Health {
     @Column(name = "id")
     private Long id;
 
-    @OneToOne
+    @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "animal_id", nullable = false,unique = true)
     private Animal animal;
 

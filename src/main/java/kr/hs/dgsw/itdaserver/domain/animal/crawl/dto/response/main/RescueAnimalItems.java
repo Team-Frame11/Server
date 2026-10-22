@@ -2,7 +2,6 @@ package kr.hs.dgsw.itdaserver.domain.animal.crawl.dto.response.main;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 
-import java.util.Map;
 
 public record RescueAnimalItems(
 

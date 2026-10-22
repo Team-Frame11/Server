@@ -1,6 +1,6 @@
 package kr.hs.dgsw.itdaserver.domain.comment.repository;
 
-import kr.hs.dgsw.itdaserver.domain.post.entity.Report;
+import kr.hs.dgsw.itdaserver.domain.post.entity.Post;
 import kr.hs.dgsw.itdaserver.domain.comment.entity.ReportComment;
 import kr.hs.dgsw.itdaserver.domain.user.entity.User;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -13,10 +13,10 @@ import java.util.Optional;
 
 public interface ReportCommentRepository extends JpaRepository<ReportComment, Long> {
 
-    Optional<ReportComment> findByUserAndReport(User user, Report report);
-    List<ReportComment> findByReport(Report report);
+    Optional<ReportComment> findByUserAndReport(User user, Post report);
+    List<ReportComment> findByReport(Post report);
 
     @Modifying
     @Query("delete from ReportComment c where c.report = :report")
-    int deleteByReport(@Param("report") Report report);
+    int deleteByReport(@Param("report") Post report);
 }

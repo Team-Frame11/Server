@@ -2,7 +2,7 @@ package kr.hs.dgsw.itdaserver.domain.comment.entity;
 
 
 import jakarta.persistence.*;
-import kr.hs.dgsw.itdaserver.domain.post.entity.Report;
+import kr.hs.dgsw.itdaserver.domain.post.entity.Post;
 import kr.hs.dgsw.itdaserver.domain.user.entity.User;
 import lombok.*;
 
@@ -18,19 +18,19 @@ public class ReportComment {
     private Long id;
 
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "report_id")
-    private Report report;
+    private Post report;
 
     @Column(name = "comment", columnDefinition = "TEXT")
     private String comment;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id")
     private User user;
 
     @Builder
-    public ReportComment(Report report, String comment, User user){
+    public ReportComment(Post report, String comment, User user){
         this.report = report;
         this.comment = comment;
         this.user = user;

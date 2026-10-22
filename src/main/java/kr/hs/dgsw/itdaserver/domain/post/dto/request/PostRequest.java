@@ -7,7 +7,7 @@ import jakarta.validation.constraints.Size;
 
 import java.time.LocalDate;
 
-public record ReportRequest(
+public record PostRequest(
 
         @NotBlank @Size(max = 255) String type,
         @Size(max = 255) String breed,

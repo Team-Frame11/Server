@@ -5,9 +5,9 @@ import kr.hs.dgsw.itdaserver.domain.animal.crawl.dto.request.MixBreedRequest;
 import kr.hs.dgsw.itdaserver.domain.animal.crawl.dto.request.MixRequest;
 import kr.hs.dgsw.itdaserver.domain.animal.crawl.dto.response.mix.MixInfoResponse;
 import kr.hs.dgsw.itdaserver.domain.animal.crawl.dto.response.mix.MixResponse;
-import kr.hs.dgsw.itdaserver.domain.animal.crawl.entity.Animal;
+import kr.hs.dgsw.itdaserver.domain.animal.entity.Animal;
 import kr.hs.dgsw.itdaserver.domain.animal.crawl.port.MixChangeService;
-import kr.hs.dgsw.itdaserver.domain.animal.crawl.repository.AnimalRepository;
+import kr.hs.dgsw.itdaserver.domain.animal.repository.AnimalRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.MediaType;
@@ -25,7 +25,7 @@ import java.util.Optional;
 @Service
 @RequiredArgsConstructor
 @Slf4j
-public class MixChangeInfo implements MixChangeService {
+public class MixChangeServiceImpl implements MixChangeService {
 
     private static final String MIX_BREED = "믹스견";
 

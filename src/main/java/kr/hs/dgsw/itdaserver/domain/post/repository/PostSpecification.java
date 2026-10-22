@@ -1,8 +1,8 @@
 package kr.hs.dgsw.itdaserver.domain.post.repository;
 
 import jakarta.persistence.criteria.Predicate;
-import kr.hs.dgsw.itdaserver.domain.post.dto.response.ReportResponse;
-import kr.hs.dgsw.itdaserver.domain.post.entity.Report;
+import kr.hs.dgsw.itdaserver.domain.post.dto.response.PostSearchCondition;
+import kr.hs.dgsw.itdaserver.domain.post.entity.Post;
 import org.springframework.data.jpa.domain.Specification;
 
 import java.time.LocalDateTime;
@@ -11,14 +11,14 @@ import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-public class ReportSpecification {
+public class PostSpecification {
 
     private static final Pattern PERIOD_PATTERN = Pattern.compile("(\\d+)([dwmy])");
 
-    private ReportSpecification() {
+    private PostSpecification() {
     }
 
-    public static Specification<Report> search(ReportResponse condition) {
+    public static Specification<Post> search(PostSearchCondition condition) {
         return (root, query, cb) -> {
             List<Predicate> predicates = new ArrayList<>();
 

@@ -14,20 +14,10 @@ import java.io.UncheckedIOException;
 import java.util.Map;
 import java.util.UUID;
 
-
 @Component
 public class ImageStorage {
 
-    private final S3Client s3Client;
-    private final String bucket;
-    private final String region;
-
-    public ImageStorage(S3Client s3Client, @Value("${aws.s3.bucket}") String bucket,
-                        @Value("${aws.s3.region}") String region){
-        this.s3Client = s3Client;
-        this.bucket = bucket;
-        this.region = region;
-    }
+    private static final String POST_FOLDER = "reports";
 
     private static final Map<String, String> EXTENSIONS = Map.of(
             "image/jpeg", "jpg",
@@ -36,50 +26,59 @@ public class ImageStorage {
             "image/webp", "webp"
     );
 
+    private final S3Client s3Client;
+    private final String bucket;
+    private final String urlPrefix;
+
+    public ImageStorage(S3Client s3Client,
+                        @Value("${aws.s3.bucket}") String bucket,
+                        @Value("${aws.s3.region}") String region) {
+        this.s3Client = s3Client;
+        this.bucket = bucket;
+        this.urlPrefix = "https://" + bucket + ".s3." + region + ".amazonaws.com/";
+    }
+
     public String save(MultipartFile image) {
         if (image == null || image.isEmpty()) {
             throw new IllegalArgumentException("사진이 없습니다.");
         }
-        String extension = EXTENSIONS.get(image.getContentType());
-        if (extension == null) {
-            throw new IllegalArgumentException("지원하지 않는 사진 형식입니다.");
-        }
-        String key = "reports/" + UUID.randomUUID() + "." + extension;
         try (InputStream inputStream = image.getInputStream()) {
-            s3Client.putObject(
-                    PutObjectRequest.builder()
-                            .bucket(bucket)
-                            .key(key)
-                            .contentType(image.getContentType())
-                            .build(),
-                    RequestBody.fromInputStream(inputStream, image.getSize())
-            );
+            return put(POST_FOLDER, image.getContentType(),
+                    RequestBody.fromInputStream(inputStream, image.getSize()));
         } catch (IOException e) {
             throw new UncheckedIOException("사진 저장에 실패했습니다.", e);
         }
-        return "https://" + bucket + ".s3." + region + ".amazonaws.com/" + key;
     }
 
-    public String upload(byte[] bytes, String contentType, String folder){
-        String exetension = EXTENSIONS.get(contentType);
-        if(exetension == null){
-            throw new IllegalArgumentException("지원하지 않는 사진의 형식");
+    public String upload(byte[] bytes, String contentType, String folder) {
+        if (bytes == null || bytes.length == 0) {
+            throw new IllegalArgumentException("사진이 없습니다.");
         }
-
-        String key = folder + "/" + UUID.randomUUID()+"."+exetension;
-        s3Client.putObject(
-                PutObjectRequest.builder().bucket(bucket).key(key).contentType(contentType).build(),
-                RequestBody.fromBytes(bytes)
-        );
-        return "https://" + bucket + ".s3." + region + ".amazonaws.com/" + key;
+        return put(folder, contentType, RequestBody.fromBytes(bytes));
     }
 
     public void delete(String imageUrl) {
-        String prefix = "https://" + bucket + ".s3." + region + ".amazonaws.com/";
-        if (imageUrl == null || !imageUrl.startsWith(prefix)) {
+        if (imageUrl == null || !imageUrl.startsWith(urlPrefix)) {
             return;
         }
-        String key = imageUrl.substring(prefix.length());
+        String key = imageUrl.substring(urlPrefix.length());
         s3Client.deleteObject(DeleteObjectRequest.builder().bucket(bucket).key(key).build());
+    }
+
+    private String put(String folder, String contentType, RequestBody body) {
+        String extension = contentType == null ? null : EXTENSIONS.get(contentType);
+        if (extension == null) {
+            throw new IllegalArgumentException("지원하지 않는 사진 형식입니다.");
+        }
+        String key = folder + "/" + UUID.randomUUID() + "." + extension;
+        s3Client.putObject(
+                PutObjectRequest.builder()
+                        .bucket(bucket)
+                        .key(key)
+                        .contentType(contentType)
+                        .build(),
+                body
+        );
+        return urlPrefix + key;
     }
 }

@@ -1,8 +1,8 @@
-package kr.hs.dgsw.itdaserver.domain.animal.crawl.repository;
+package kr.hs.dgsw.itdaserver.domain.animal.repository;
 
 
-import kr.hs.dgsw.itdaserver.domain.animal.crawl.entity.Animal;
-import kr.hs.dgsw.itdaserver.domain.animal.crawl.entity.RescueInfo;
+import kr.hs.dgsw.itdaserver.domain.animal.entity.Animal;
+import kr.hs.dgsw.itdaserver.domain.animal.entity.RescueInfo;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;
