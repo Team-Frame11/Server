@@ -72,7 +72,7 @@ public class ReportInfo implements ReportService {
             TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
                 @Override
                 public void afterCommit(){
-                    imageStorage.delete(oldImageUrl);
+                    imageStorage.delete(report.getImageUrl());
                 }
             });
         }
