@@ -10,10 +10,10 @@ import kr.hs.dgsw.itdaserver.domain.auth.dto.response.MessageResponse;
 import kr.hs.dgsw.itdaserver.domain.auth.dto.response.TokenResponse;
 import kr.hs.dgsw.itdaserver.domain.auth.dto.response.UsernameAvailabilityResponse;
 import kr.hs.dgsw.itdaserver.domain.auth.exception.InvalidTokenException;
-import kr.hs.dgsw.itdaserver.domain.auth.service.AuthService;
+import kr.hs.dgsw.itdaserver.domain.auth.port.AuthService;
 import kr.hs.dgsw.itdaserver.domain.auth.service.IssuedTokens;
-import kr.hs.dgsw.itdaserver.global.config.JwtProperties;
-import kr.hs.dgsw.itdaserver.global.config.RefreshCookieProperties;
+import kr.hs.dgsw.itdaserver.global.security.jwt.JwtProperties;
+import kr.hs.dgsw.itdaserver.global.security.jwt.RefreshCookieProperties;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
@@ -89,7 +89,7 @@ public class AuthController {
             @AuthenticationPrincipal
             Long userId
     ) {
-        return new MeResponse(userId);
+        return authService.me(userId);
     }
 
     @GetMapping("/auth/check-username")

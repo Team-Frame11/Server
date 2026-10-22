@@ -4,9 +4,11 @@ import com.querydsl.core.types.Order;
 import com.querydsl.core.types.OrderSpecifier;
 import com.querydsl.core.types.Predicate;
 import com.querydsl.core.types.dsl.BooleanExpression;
+import com.querydsl.core.types.dsl.Expressions;
+import com.querydsl.core.types.dsl.NumberExpression;
 import com.querydsl.jpa.impl.JPAQuery;
 import com.querydsl.jpa.impl.JPAQueryFactory;
-import kr.hs.dgsw.itdaserver.global.crawl.entity.Animal;
+import kr.hs.dgsw.itdaserver.domain.animal.entity.Animal;
 import kr.hs.dgsw.itdaserver.domain.animal.search.dto.request.SearchRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -19,8 +21,8 @@ import org.springframework.util.StringUtils;
 import java.util.ArrayList;
 import java.util.List;
 
-import static kr.hs.dgsw.itdaserver.global.crawl.entity.QAnimal.animal;
-import static kr.hs.dgsw.itdaserver.global.crawl.entity.QRescueInfo.rescueInfo;
+import static kr.hs.dgsw.itdaserver.domain.animal.entity.QAnimal.animal;
+import static kr.hs.dgsw.itdaserver.domain.animal.entity.QRescueInfo.rescueInfo;
 
 @Repository
 @RequiredArgsConstructor
@@ -87,8 +89,8 @@ public class AnimalQueryRepository {
         return animal.gender.eq(gender);
     }
 
-    private com.querydsl.core.types.dsl.NumberExpression<Integer> ageYears() {
-        return com.querydsl.core.types.dsl.Expressions.numberTemplate(Integer.class,
+    private NumberExpression<Integer> ageYears() {
+        return Expressions.numberTemplate(Integer.class,
                 "function('itda_animal_age', {0})", animal.age);
     }
 
