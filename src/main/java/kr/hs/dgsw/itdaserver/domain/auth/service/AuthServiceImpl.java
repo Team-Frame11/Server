@@ -1,6 +1,8 @@
 package kr.hs.dgsw.itdaserver.domain.auth.service;
 
+import kr.hs.dgsw.itdaserver.domain.auth.port.AuthService;
 import kr.hs.dgsw.itdaserver.domain.auth.repository.RedisRefreshTokenRepository;
+import kr.hs.dgsw.itdaserver.domain.auth.dto.response.MeResponse;
 import org.springframework.transaction.annotation.Transactional;
 import kr.hs.dgsw.itdaserver.domain.auth.dto.request.LoginRequest;
 import kr.hs.dgsw.itdaserver.domain.auth.dto.request.SignupRequest;
@@ -17,7 +19,7 @@ import org.springframework.stereotype.Service;
 import java.util.UUID;
 
 @Service
-public class AuthService {
+public class AuthServiceImpl implements AuthService {
     private final UserRepository userRepository;
 
     private final PasswordEncoder passwordEncoder;
@@ -26,7 +28,7 @@ public class AuthService {
 
     private final RedisRefreshTokenRepository refreshTokenRepository;
 
-    public AuthService(
+    public AuthServiceImpl(
             UserRepository userRepository,
             PasswordEncoder passwordEncoder,
             JwtProvider jwtProvider,
@@ -38,6 +40,7 @@ public class AuthService {
         this.passwordEncoder = passwordEncoder;
     }
 
+    @Override
     public String signup(SignupRequest request) {
         if (request.password().getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 72) {
             throw new IllegalArgumentException("비밀번호는 UTF-8 기준 72바이트 이하여야 합니다.");
@@ -54,6 +57,7 @@ public class AuthService {
         return "회원가입이 완료 되었습니다.";
     }
 
+    @Override
     public IssuedTokens login(LoginRequest request) {
         User user = userRepository.findByUsername(request.username())
                 .orElseThrow(() -> new InvalidCredentialsException());
@@ -72,6 +76,8 @@ public class AuthService {
         );
         return new IssuedTokens(accessToken, refreshToken);
     }
+
+    @Override
     @Transactional
     public IssuedTokens refresh(String refreshToken) {
         jwtProvider.validateRefreshToken(refreshToken);
@@ -105,10 +111,20 @@ public class AuthService {
         return new IssuedTokens(newAccessToken, newRefreshToken);
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public MeResponse me(Long userId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(InvalidTokenException::new);
+        return new MeResponse(user.getId(), user.getName(), user.getUsername(), user.getEmail());
+    }
+
+    @Override
     public boolean isUsernameAvailable(String username) {
         return !userRepository.existsByUsername(username);
     }
 
+    @Override
     @Transactional
     public void logout(String refreshToken) {
         if (refreshToken == null || refreshToken.isBlank()) {
