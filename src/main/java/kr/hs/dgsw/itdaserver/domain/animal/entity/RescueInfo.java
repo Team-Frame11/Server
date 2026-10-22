@@ -1,4 +1,4 @@
-package kr.hs.dgsw.itdaserver.domain.animal.crawl.entity;
+package kr.hs.dgsw.itdaserver.domain.animal.entity;
 
 
 import jakarta.persistence.*;

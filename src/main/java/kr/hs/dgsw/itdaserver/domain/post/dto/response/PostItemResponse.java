@@ -1,11 +1,11 @@
 package kr.hs.dgsw.itdaserver.domain.post.dto.response;
 
-import kr.hs.dgsw.itdaserver.domain.post.entity.Report;
+import kr.hs.dgsw.itdaserver.domain.post.entity.Post;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.time.LocalDateTime;
 
-public record ReportItemResponse(
+public record PostItemResponse(
         Long id,
         String breed,
         String gender,
@@ -20,8 +20,8 @@ public record ReportItemResponse(
         String type,
         String imageUrl
 ) {
-    public static ReportItemResponse from(Report report) {
-        return new ReportItemResponse(
+    public static PostItemResponse from(Post report) {
+        return new PostItemResponse(
                 report.getId(),
                 report.getBreed(),
                 report.getGender(),

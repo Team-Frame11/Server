@@ -1,12 +1,11 @@
 package kr.hs.dgsw.itdaserver.domain.comment.port;
 
-import kr.hs.dgsw.itdaserver.domain.comment.entity.ReportComment;
-import kr.hs.dgsw.itdaserver.domain.post.entity.Report;
-import kr.hs.dgsw.itdaserver.domain.user.entity.User;
+import kr.hs.dgsw.itdaserver.domain.comment.dto.response.CommentListResponse;
+import kr.hs.dgsw.itdaserver.domain.comment.dto.response.CommentResponse;
 
 public interface CommentService {
 
-    ReportComment makeComment(User user, Report report, String comment);
+    CommentListResponse getComments(Long postId);
 
-    ReportComment updateComment(Long commentId, String updateComment);
+    CommentResponse makeComment(Long userId, Long postId, String comment);
 }

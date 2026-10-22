@@ -1,7 +1,7 @@
 package kr.hs.dgsw.itdaserver.domain.post.dto.response;
 
 
-public record ReportResponse(
+public record PostSearchCondition(
         String period,
         String dateOrder,
         String location,
