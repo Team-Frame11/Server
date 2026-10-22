@@ -20,6 +20,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.client.RestClient;
 
 import java.net.URI;
+import java.util.Set;
 
 @Service
 @RequiredArgsConstructor
@@ -63,8 +64,10 @@ public class RescueAnimalServiceImpl implements RescueAnimalService {
             if (items == null) {
                 continue;
             }
+            Set<String> existingNumbers = rescueInfoRepository.findExistingNumbers(
+                    items.stream().map(RescueAnimalInfo::noticeNo).toList());
             for (RescueAnimalInfo detail : items) {
-                if (rescueInfoRepository.findByNumber(detail.noticeNo()).isEmpty() && saveAnimal(detail)) {
+                if (!existingNumbers.contains(detail.noticeNo()) && saveAnimal(detail)) {
                     count++;
                 }
                 check++;

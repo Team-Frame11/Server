@@ -1,6 +1,6 @@
 package kr.hs.dgsw.itdaserver.domain.post.service;
 
-import kr.hs.dgsw.itdaserver.domain.comment.repository.ReportCommentRepository;
+import kr.hs.dgsw.itdaserver.domain.comment.repository.PostCommentRepository;
 import kr.hs.dgsw.itdaserver.domain.post.dto.request.PostRequest;
 import kr.hs.dgsw.itdaserver.domain.post.dto.response.PostItemResponse;
 import kr.hs.dgsw.itdaserver.domain.post.dto.response.PostPageResponse;
@@ -32,7 +32,7 @@ import java.util.Objects;
 public class PostServiceImpl implements PostService {
 
     private final PostRepository postRepository;
-    private final ReportCommentRepository reportCommentRepository;
+    private final PostCommentRepository postCommentRepository;
     private final UserRepository userRepository;
     private final ImageStorage imageStorage;
 
@@ -62,6 +62,7 @@ public class PostServiceImpl implements PostService {
     public PostItemResponse makePost(Long userId, PostRequest request, MultipartFile image) {
         User user = findUser(userId);
         String imageUrl = imageStorage.save(image);
+        deleteImageOnRollback(imageUrl);
         Post post = Post.builder()
                 .breed(request.breed())
                 .gender(request.gender())
@@ -88,11 +89,13 @@ public class PostServiceImpl implements PostService {
             throw new AccessDeniedException("본인이 작성한 글만 수정할 수 있습니다.");
         }
         String oldImageUrl = post.getImageUrl();
-        String imageUrl = (image == null || image.isEmpty()) ? oldImageUrl : imageStorage.save(image);
-        post.update(request, imageUrl);
-        if (!Objects.equals(oldImageUrl, imageUrl)) {
+        String imageUrl = oldImageUrl;
+        if (image != null && !image.isEmpty()) {
+            imageUrl = imageStorage.save(image);
+            deleteImageOnRollback(imageUrl);
             deleteImageAfterCommit(oldImageUrl);
         }
+        post.update(request, imageUrl);
         return PostItemResponse.from(post);
     }
 
@@ -104,7 +107,7 @@ public class PostServiceImpl implements PostService {
         if (!isOwner(post, userId) && requester.getRole() != UserRole.ADMIN) {
             throw new AccessDeniedException("본인이 작성한 글만 삭제할 수 있습니다.");
         }
-        reportCommentRepository.deleteByReport(post);
+        postCommentRepository.deleteByPost(post);
         postRepository.delete(post);
         deleteImageAfterCommit(post.getImageUrl());
     }
@@ -121,6 +124,17 @@ public class PostServiceImpl implements PostService {
 
     private boolean isOwner(Post post, Long userId) {
         return post.getUser() != null && Objects.equals(post.getUser().getId(), userId);
+    }
+
+    private void deleteImageOnRollback(String imageUrl) {
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCompletion(int status) {
+                if (status == STATUS_ROLLED_BACK) {
+                    imageStorage.delete(imageUrl);
+                }
+            }
+        });
     }
 
     private void deleteImageAfterCommit(String imageUrl) {

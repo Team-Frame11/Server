@@ -10,7 +10,7 @@ import lombok.*;
 @Table(name = "report_comment")
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class ReportComment {
+public class PostComment {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -20,7 +20,7 @@ public class ReportComment {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "report_id")
-    private Post report;
+    private Post post;
 
     @Column(name = "comment", columnDefinition = "TEXT")
     private String comment;
@@ -30,13 +30,13 @@ public class ReportComment {
     private User user;
 
     @Builder
-    public ReportComment(Post report, String comment, User user){
-        this.report = report;
+    public PostComment(Post post, String comment, User user){
+        this.post = post;
         this.comment = comment;
         this.user = user;
     }
 
-    public ReportComment update(String comment){
+    public PostComment update(String comment){
         this.comment = comment;
         return this;
     }
