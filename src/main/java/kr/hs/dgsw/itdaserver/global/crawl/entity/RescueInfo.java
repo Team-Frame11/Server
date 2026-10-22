@@ -19,8 +19,9 @@ public class RescueInfo {
     private Long id;
 
 
-    @Column
+    @Column(unique = true)
     private String number;
+    @Column
     private String location;
     private String center;
     private String organ;

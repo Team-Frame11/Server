@@ -15,6 +15,8 @@ import kr.hs.dgsw.itdaserver.domain.user.repository.UserRepository;
 import kr.hs.dgsw.itdaserver.domain.comment.domain.repository.ReportCommentRepository;
 import kr.hs.dgsw.itdaserver.global.exception.NotFoundException;
 import kr.hs.dgsw.itdaserver.domain.s3ImageStorage.ImageStorage;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.security.access.AccessDeniedException;
 import java.util.Objects;
@@ -67,7 +69,12 @@ public class ReportInfo implements ReportService {
         String imageUrl = (image == null || image.isEmpty()) ? oldImageUrl : imageStorage.save(image);
         report.update(request, imageUrl);
         if (!Objects.equals(oldImageUrl, imageUrl)) {
-            imageStorage.delete(oldImageUrl);
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override
+                public void afterCommit(){
+                    imageStorage.delete(oldImageUrl);
+                }
+            });
         }
         return report;
     }

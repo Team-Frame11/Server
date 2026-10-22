@@ -86,7 +86,6 @@ public class RescuAnimalApi implements RescuesAnimalService {
                 if(rescueInfoRepository.findByNumber(detail.noticeNo()).isEmpty()) {
                     try {
                         String s3url =  savePicture(detail.popfile1());
-
                         transactionTemplate.executeWithoutResult(status -> saveIfNew(detail, s3url));
                         count++;
                     } catch (RuntimeException e) {
