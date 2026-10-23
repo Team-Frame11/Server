@@ -19,6 +19,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientException;
 
 import java.net.URI;
 import java.time.Duration;
@@ -180,10 +181,15 @@ public class RescueAnimalServiceImpl implements RescueAnimalService {
     }
 
     private RescueAnimalResponse requestPage(int pageNo) {
-        return restClient.get()
-                .uri(URI.create(buildUrl(pageNo)))
-                .retrieve()
-                .body(RescueAnimalResponse.class);
+        try{
+            return restClient.get()
+                    .uri(URI.create(buildUrl(pageNo)))
+                    .retrieve()
+                    .body(RescueAnimalResponse.class);
+        } catch (RestClientException e){
+            log.warn("{}페이지 요청 실패: {}", pageNo, e.getMessage());
+            return null;
+        }
     }
 
     private String buildUrl(int pageNo) {
