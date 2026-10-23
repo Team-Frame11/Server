@@ -2,6 +2,7 @@ package kr.hs.dgsw.itdaserver.domain.animal.match.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.access.AccessDeniedException;
@@ -30,7 +31,7 @@ public class MatchController {
     public ResponseEntity<String> saveMatchResult(
             @PathVariable Long userId,
             @AuthenticationPrincipal Long loginUserId,
-            @RequestBody MatchRequest request
+            @Valid @RequestBody MatchRequest request
     ) {
         checkOwner(userId, loginUserId);
         log.info("유저 ID {}의 AI 매칭 결과 저장 요청", userId);
