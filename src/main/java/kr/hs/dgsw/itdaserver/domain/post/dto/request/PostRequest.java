@@ -5,8 +5,6 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.validation.constraints.Size;
 
-import java.time.LocalDate;
-
 public record PostRequest(
 
         @NotBlank @Size(max = 255) String type,
@@ -16,7 +14,6 @@ public record PostRequest(
         @NotNull @PositiveOrZero Float weight,
         @Size(max = 255) String color,
         @Size(max = 255) String comment,
-        LocalDate date,
         @Size(max = 255) String location,
         @Size(max = 255) String contact,
         @NotBlank @Size(max = 255) String content

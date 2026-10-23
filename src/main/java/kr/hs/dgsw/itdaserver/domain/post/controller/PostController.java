@@ -4,7 +4,7 @@ import jakarta.validation.Validator;
 import kr.hs.dgsw.itdaserver.domain.post.dto.request.PostRequest;
 import kr.hs.dgsw.itdaserver.domain.post.dto.response.PostItemResponse;
 import kr.hs.dgsw.itdaserver.domain.post.dto.response.PostPageResponse;
-import kr.hs.dgsw.itdaserver.domain.post.dto.response.PostSearchCondition;
+import kr.hs.dgsw.itdaserver.domain.post.dto.request.PostSearchCondition;
 import kr.hs.dgsw.itdaserver.domain.post.port.PostService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;

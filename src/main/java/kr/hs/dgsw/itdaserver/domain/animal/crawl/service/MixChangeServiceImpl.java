@@ -8,6 +8,7 @@ import kr.hs.dgsw.itdaserver.domain.animal.crawl.dto.response.mix.MixResponse;
 import kr.hs.dgsw.itdaserver.domain.animal.entity.Animal;
 import kr.hs.dgsw.itdaserver.domain.animal.crawl.port.MixChangeService;
 import kr.hs.dgsw.itdaserver.domain.animal.repository.AnimalRepository;
+import kr.hs.dgsw.itdaserver.global.http.HttpClients;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.MediaType;
@@ -19,6 +20,7 @@ import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 
 import java.net.URI;
+import java.time.Duration;
 import java.util.List;
 import java.util.Optional;
 
@@ -31,7 +33,7 @@ public class MixChangeServiceImpl implements MixChangeService {
 
     private final AnimalRepository animalRepository;
     private final RescueProperties rescueProperties;
-    private final RestClient restClient = RestClient.create();
+    private final RestClient restClient = HttpClients.withTimeout(Duration.ofSeconds(30)).build();
 
     @Override
     public void mixChange(){

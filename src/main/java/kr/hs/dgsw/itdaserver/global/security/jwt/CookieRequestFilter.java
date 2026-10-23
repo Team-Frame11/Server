@@ -23,7 +23,7 @@ public class CookieRequestFilter extends OncePerRequestFilter {
         ) {
             response.setStatus(403);
             response.setContentType("application/json;charset=UTF-8");
-            response.getWriter().write("{\"message\":\"X-Requested-With 헤더가 필요합니다.\"}");
+            response.getWriter().write("{\"message\":\"허용되지 않은 요청입니다.\"}");
             return;
         }
         chain.doFilter(request, response);
