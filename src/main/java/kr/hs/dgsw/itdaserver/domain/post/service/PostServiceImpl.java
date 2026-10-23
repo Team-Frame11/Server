@@ -4,7 +4,7 @@ import kr.hs.dgsw.itdaserver.domain.comment.repository.PostCommentRepository;
 import kr.hs.dgsw.itdaserver.domain.post.dto.request.PostRequest;
 import kr.hs.dgsw.itdaserver.domain.post.dto.response.PostItemResponse;
 import kr.hs.dgsw.itdaserver.domain.post.dto.response.PostPageResponse;
-import kr.hs.dgsw.itdaserver.domain.post.dto.response.PostSearchCondition;
+import kr.hs.dgsw.itdaserver.domain.post.dto.request.PostSearchCondition;
 import kr.hs.dgsw.itdaserver.domain.post.entity.Post;
 import kr.hs.dgsw.itdaserver.domain.post.port.PostService;
 import kr.hs.dgsw.itdaserver.domain.post.repository.PostRepository;

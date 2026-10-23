@@ -1,7 +1,7 @@
 package kr.hs.dgsw.itdaserver.domain.post.repository;
 
 import jakarta.persistence.criteria.Predicate;
-import kr.hs.dgsw.itdaserver.domain.post.dto.response.PostSearchCondition;
+import kr.hs.dgsw.itdaserver.domain.post.dto.request.PostSearchCondition;
 import kr.hs.dgsw.itdaserver.domain.post.entity.Post;
 import org.springframework.data.jpa.domain.Specification;
 

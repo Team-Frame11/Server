@@ -1,4 +1,4 @@
-package kr.hs.dgsw.itdaserver.domain.post.dto.response;
+package kr.hs.dgsw.itdaserver.domain.post.dto.request;
 
 
 public record PostSearchCondition(

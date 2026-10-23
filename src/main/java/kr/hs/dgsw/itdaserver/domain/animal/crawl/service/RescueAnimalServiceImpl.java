@@ -10,6 +10,7 @@ import kr.hs.dgsw.itdaserver.domain.animal.entity.RescueInfo;
 import kr.hs.dgsw.itdaserver.domain.animal.repository.AnimalRepository;
 import kr.hs.dgsw.itdaserver.domain.animal.repository.HealthRepository;
 import kr.hs.dgsw.itdaserver.domain.animal.repository.RescueInfoRepository;
+import kr.hs.dgsw.itdaserver.global.http.HttpClients;
 import kr.hs.dgsw.itdaserver.global.s3.ImageStorage;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -20,6 +21,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.client.RestClient;
 
 import java.net.URI;
+import java.time.Duration;
 import java.util.Set;
 
 @Service
@@ -39,7 +41,7 @@ public class RescueAnimalServiceImpl implements RescueAnimalService {
     private final ImageStorage imageStorage;
     private final RescueProperties rescueProperties;
     private final TransactionTemplate transactionTemplate;
-    private final RestClient restClient = RestClient.create();
+    private final RestClient restClient = HttpClients.withTimeout(Duration.ofSeconds(30)).build();
 
     @Override
     public void fetchRescueAnimals() throws Exception {

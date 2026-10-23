@@ -1,5 +1,6 @@
 package kr.hs.dgsw.itdaserver.domain.animal.match.service;
 
+import kr.hs.dgsw.itdaserver.global.exception.ExternalApiException;
 import kr.hs.dgsw.itdaserver.global.exception.NotFoundException;
 import kr.hs.dgsw.itdaserver.domain.animal.repository.query.AnimalQueryRepository;
 import kr.hs.dgsw.itdaserver.domain.animal.match.dto.request.MatchRequest;
@@ -17,6 +18,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientException;
 
 import java.util.Optional;
 
@@ -32,14 +34,19 @@ public class MatchService {
 
     public void saveMatchData(Long userId, MatchRequest request) {
 
-        MatchResponse matchResponse = aiRestClient.post()
-                .uri("/api/v1/breeds/recommend")
-                .body(request)
-                .retrieve()
-                .body(MatchResponse.class);
+        MatchResponse matchResponse;
+        try {
+            matchResponse = aiRestClient.post()
+                    .uri("/api/v1/breeds/recommend")
+                    .body(request)
+                    .retrieve()
+                    .body(MatchResponse.class);
+        } catch (RestClientException e) {
+            throw new ExternalApiException("AI 서버에 연결하지 못했습니다.", e);
+        }
 
         if (matchResponse == null || !matchResponse.isValid()) {
-            throw new IllegalStateException("AI 추천 응답 데이터가 비정상적이거나 필수 값이 누락되었습니다.");
+            throw new ExternalApiException("AI 추천 응답 데이터가 비정상적이거나 필수 값이 누락되었습니다.");
         }
 
         transactionTemplate.executeWithoutResult(status -> {

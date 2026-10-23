@@ -33,7 +33,7 @@ cors:
 
 rescue:
   api-service-key: ${RESCUE_API_SERVICE_KEY:}
-  ai-server-url: ${AI_SERVER_URL:https://snowflake-reputably-dreamland.ngrok-free.dev/api/v1/ai/breed/analyze}
+  ai-server-url: ${AI_SERVER_URL}
 
 auth:
   refresh-cookie:
@@ -41,7 +41,7 @@ auth:
     same-site: ${REFRESH_TOKEN_COOKIE_SAME_SITE:None}
 ai:
   server:
-    url: ${MATCH_AI_SERVER_URL:https://snowflake-reputably-dreamland.ngrok-free.dev}
+    url: ${MATCH_AI_SERVER_URL}
 
 aws:
   s3:
