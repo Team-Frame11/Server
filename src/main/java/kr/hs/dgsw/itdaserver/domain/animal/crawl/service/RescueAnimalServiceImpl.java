@@ -1,0 +1,217 @@
+package kr.hs.dgsw.itdaserver.domain.animal.crawl.service;
+
+import kr.hs.dgsw.itdaserver.domain.animal.crawl.config.RescueProperties;
+import kr.hs.dgsw.itdaserver.domain.animal.crawl.dto.response.RescueAnimalResponse;
+import kr.hs.dgsw.itdaserver.domain.animal.crawl.dto.response.main.RescueAnimalInfo;
+import kr.hs.dgsw.itdaserver.domain.animal.crawl.port.RescueAnimalService;
+import kr.hs.dgsw.itdaserver.domain.animal.entity.Animal;
+import kr.hs.dgsw.itdaserver.domain.animal.entity.Health;
+import kr.hs.dgsw.itdaserver.domain.animal.entity.RescueInfo;
+import kr.hs.dgsw.itdaserver.domain.animal.repository.AnimalRepository;
+import kr.hs.dgsw.itdaserver.domain.animal.repository.HealthRepository;
+import kr.hs.dgsw.itdaserver.domain.animal.repository.RescueInfoRepository;
+import kr.hs.dgsw.itdaserver.global.http.HttpClients;
+import kr.hs.dgsw.itdaserver.global.s3.ImageStorage;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.support.TransactionTemplate;
+import org.springframework.web.client.RestClient;
+
+import java.net.URI;
+import java.time.Duration;
+import java.util.Set;
+
+@Service
+@RequiredArgsConstructor
+@Slf4j
+public class RescueAnimalServiceImpl implements RescueAnimalService {
+
+    private static final String URL = "https://apis.data.go.kr/1543061/abandonmentPublicService_v2/abandonmentPublic_v2";
+    private static final String PHOTO_FOLDER = "animals";
+    private static final int NUM_OF_ROWS = 100;
+    private static final long REQUEST_PER_SECOND_GUARD_MS = 300;
+    private static final String NORMAL_RESULT_CODE = "00";
+
+    private final AnimalRepository animalRepository;
+    private final HealthRepository healthRepository;
+    private final RescueInfoRepository rescueInfoRepository;
+    private final ImageStorage imageStorage;
+    private final RescueProperties rescueProperties;
+    private final TransactionTemplate transactionTemplate;
+    private final RestClient restClient = HttpClients.withTimeout(Duration.ofSeconds(30)).build();
+
+    @Override
+    public void fetchRescueAnimals() throws Exception {
+        log.info("조회 시작");
+        int count = 0;
+        int check = 0;
+
+        RescueAnimalResponse first = requestPage(1);
+        if (!isNormalResponse(first, 1)) {
+            log.error("첫 페이지 조회에 실패해 조회를 중단합니다.");
+            return;
+        }
+        int totalCount = first.response().body().totalCount();
+        int totalPage = (int) Math.ceil((double) totalCount / NUM_OF_ROWS);
+
+        for (int page = 1; page <= totalPage; page++) {
+            RescueAnimalResponse response = requestPage(page);
+            if (!isNormalResponse(response, page)) {
+                continue;
+            }
+            var items = response.response().body().items().item();
+            if (items == null) {
+                continue;
+            }
+            Set<String> existingNumbers = rescueInfoRepository.findExistingNumbers(
+                    items.stream().map(RescueAnimalInfo::noticeNo).toList());
+            for (RescueAnimalInfo detail : items) {
+                if (!existingNumbers.contains(detail.noticeNo()) && saveAnimal(detail)) {
+                    count++;
+                }
+                check++;
+            }
+            Thread.sleep(REQUEST_PER_SECOND_GUARD_MS);
+        }
+
+        log.info("조회 끝 발견된 동물: {}, 새로 가져온 동물: {}", check, count);
+    }
+
+    private boolean saveAnimal(RescueAnimalInfo detail) {
+        Float weight;
+        try {
+            weight = parseWeight(detail.weight());
+        } catch (RuntimeException e) {
+            log.warn("공고번호 {} 저장 실패: 체중 값이 올바르지 않습니다. ({})", detail.noticeNo(), detail.weight());
+            return false;
+        }
+
+        String photoUrl;
+        try {
+            photoUrl = savePicture(detail.popfile1());
+        } catch (RuntimeException e) {
+            log.warn("공고번호 {} 사진 업로드 실패: {}", detail.noticeNo(), e.getMessage());
+            return false;
+        }
+
+        try {
+            transactionTemplate.executeWithoutResult(status -> saveIfNew(detail, weight, photoUrl));
+            return true;
+        } catch (RuntimeException e) {
+            imageStorage.delete(photoUrl);
+            log.warn("공고번호 {} 저장 실패: {}", detail.noticeNo(), e.getMessage());
+            return false;
+        }
+    }
+
+    private String savePicture(String photoUrl) {
+        if (photoUrl == null || photoUrl.isBlank()) {
+            throw new IllegalArgumentException("사진 주소가 없습니다.");
+        }
+        ResponseEntity<byte[]> photo = restClient.get()
+                .uri(URI.create(photoUrl))
+                .retrieve()
+                .toEntity(byte[].class);
+        MediaType type = photo.getHeaders().getContentType();
+        if (type == null) {
+            throw new IllegalArgumentException("사진 형식을 알 수 없습니다.");
+        }
+        String contentType = type.getType() + "/" + type.getSubtype();
+        return imageStorage.upload(photo.getBody(), contentType, PHOTO_FOLDER);
+    }
+
+    private void saveIfNew(RescueAnimalInfo detail, Float weight, String photoUrl) {
+        RescueInfo rescueInfo = RescueInfo.builder()
+                .number(fit(detail.noticeNo(), 50))
+                .location(fit(detail.happenPlace(), 50))
+                .center(fit(detail.careNm(), 50))
+                .organ(fit(detail.orgNm(), 50))
+                .centernumber(fit(detail.careTel(), 50))
+                .build();
+        rescueInfoRepository.save(rescueInfo);
+
+        Animal animal = Animal.builder()
+                .photourl(fit(photoUrl, 255))
+                .gender(toGender(detail.sexCd()))
+                .breed(fit(detail.kindFullNm(), 100))
+                .color(fit(detail.colorCd(), 50))
+                .age(fit(detail.age(), 50))
+                .weight(weight)
+                .neutering("Y".equals(detail.neuterYn()))
+                .rescueInfo(rescueInfo)
+                .upKind(fit(detail.upKind(), 10))
+                .kindNm(fit(detail.kindNm(), 50))
+                .build();
+        animalRepository.save(animal);
+
+        String healthChk = detail.healthChk();
+        Health health = Health.builder()
+                .animal(animal)
+                .heart(vaccineStatus(healthChk, "사상충"))
+                .parvo(vaccineStatus(healthChk, "파보"))
+                .corona(vaccineStatus(healthChk, "코로나"))
+                .canine(vaccineStatus(healthChk, "홍역"))
+                .build();
+        healthRepository.save(health);
+    }
+
+    private static Float parseWeight(String weight) {
+        if (weight == null) {
+            throw new IllegalArgumentException("체중 값이 없습니다.");
+        }
+        return Float.parseFloat(weight.replace("(Kg)", "").replace(",", ".").trim());
+    }
+
+    private static String toGender(String sexCd) {
+        if ("M".equals(sexCd)) {
+            return "수컷";
+        }
+        if ("F".equals(sexCd)) {
+            return "암컷";
+        }
+        return "미상";
+    }
+
+    private static String vaccineStatus(String healthChk, String keyword) {
+        return healthChk != null && healthChk.contains(keyword) ? "접종" : "미접종";
+    }
+
+    private RescueAnimalResponse requestPage(int pageNo) {
+        return restClient.get()
+                .uri(URI.create(buildUrl(pageNo)))
+                .retrieve()
+                .body(RescueAnimalResponse.class);
+    }
+
+    private String buildUrl(int pageNo) {
+        return URL
+                + "?serviceKey=" + rescueProperties.apiServiceKey()
+                + "&upr_cd=6270000"
+                + "&numOfRows=" + NUM_OF_ROWS
+                + "&pageNo=" + pageNo
+                + "&_type=json";
+    }
+
+    private boolean isNormalResponse(RescueAnimalResponse response, int pageNo) {
+        if (response == null || response.response() == null || response.response().body() == null) {
+            log.error("{}페이지 응답이 비어 있습니다.", pageNo);
+            return false;
+        }
+        var header = response.response().header();
+        if (header != null && !NORMAL_RESULT_CODE.equals(header.resultCode())) {
+            log.error("{}페이지 조회 실패 (resultCode={}, resultMsg={})", pageNo, header.resultCode(), header.resultMsg());
+            return false;
+        }
+        return true;
+    }
+
+    private static String fit(String value, int maxLength) {
+        if (value == null || value.length() <= maxLength) {
+            return value;
+        }
+        return value.substring(0, maxLength);
+    }
+}

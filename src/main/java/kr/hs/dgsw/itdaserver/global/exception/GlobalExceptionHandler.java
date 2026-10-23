@@ -31,9 +31,20 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler({MethodArgumentNotValidException.class, HandlerMethodValidationException.class,
             HttpMessageNotReadableException.class, MethodArgumentTypeMismatchException.class,
-            MissingServletRequestParameterException.class, IllegalArgumentException.class})
+            MissingServletRequestParameterException.class})
     public ResponseEntity<MessageResponse> handleBadRequest(Exception exception) {
         return ResponseEntity.badRequest().body(new MessageResponse("요청 값을 확인해 주세요."));
+    }
+
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<MessageResponse> handleIllegalArgument(IllegalArgumentException exception) {
+        String message = exception.getMessage() != null ? exception.getMessage() : "요청 값을 확인해 주세요.";
+        return ResponseEntity.badRequest().body(new MessageResponse(message));
+    }
+
+    @ExceptionHandler(ExternalApiException.class)
+    public ResponseEntity<MessageResponse> handleExternalApi(ExternalApiException exception) {
+        return ResponseEntity.status(HttpStatus.BAD_GATEWAY).body(new MessageResponse(exception.getMessage()));
     }
 
     @ExceptionHandler(DataIntegrityViolationException.class)

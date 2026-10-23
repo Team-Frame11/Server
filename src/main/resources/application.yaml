@@ -1,5 +1,6 @@
 server:
   port: 9090
+  forward-headers-strategy: framework
 
 spring:
   application:
@@ -14,12 +15,16 @@ spring:
     open-in-view: false
   flyway:
     enabled: true
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
   data:
     redis:
       host: ${REDIS_HOST:localhost}
       port: ${REDIS_PORT:6379}
 jwt:
-  secret: ${JWT_SECRET:c29tZXNlY3JldGtleWZvcmhlbGxvMTIzNDU2Nzg5MDEyMzQ1Njc4OTAxMjM0NTY3ODkwMTI=}
+  secret: ${JWT_SECRET}
   access-token-expiration: 15m
   refresh-token-expiration: 7d
 
@@ -28,7 +33,7 @@ cors:
 
 rescue:
   api-service-key: ${RESCUE_API_SERVICE_KEY:}
-  ai-server-url: ${AI_SERVER_URL:https://snowflake-reputably-dreamland.ngrok-free.dev/api/v1/ai/breed/analyze}
+  ai-server-url: ${AI_SERVER_URL}
 
 auth:
   refresh-cookie:
@@ -36,9 +41,9 @@ auth:
     same-site: ${REFRESH_TOKEN_COOKIE_SAME_SITE:None}
 ai:
   server:
-    url: ${MATCH_AI_SERVER_URL:https://snowflake-reputably-dreamland.ngrok-free.dev}
+    url: ${MATCH_AI_SERVER_URL}
 
-springdoc:
-  swagger-ui:
-    tags-sorter: alpha
-    operations-sorter: alpha
+aws:
+  s3:
+    bucket: ${AWS_S3_BUCKET}
+    region: ${AWS_REGION:ap-northeast-2}

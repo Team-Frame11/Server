@@ -1,10 +1,11 @@
 package kr.hs.dgsw.itdaserver.domain.animal.search.service;
 
-import kr.hs.dgsw.itdaserver.global.crawl.entity.Animal;
-import kr.hs.dgsw.itdaserver.global.crawl.entity.Health;
-import kr.hs.dgsw.itdaserver.global.crawl.entity.RescueInfo;
-import kr.hs.dgsw.itdaserver.global.crawl.repository.AnimalRepository;
-import kr.hs.dgsw.itdaserver.global.crawl.repository.HealthRepository;
+import kr.hs.dgsw.itdaserver.global.exception.NotFoundException;
+import kr.hs.dgsw.itdaserver.domain.animal.entity.Animal;
+import kr.hs.dgsw.itdaserver.domain.animal.entity.Health;
+import kr.hs.dgsw.itdaserver.domain.animal.entity.RescueInfo;
+import kr.hs.dgsw.itdaserver.domain.animal.repository.AnimalRepository;
+import kr.hs.dgsw.itdaserver.domain.animal.repository.HealthRepository;
 import kr.hs.dgsw.itdaserver.domain.animal.repository.query.AnimalQueryRepository;
 import kr.hs.dgsw.itdaserver.domain.animal.search.dto.request.SearchRequest;
 import kr.hs.dgsw.itdaserver.domain.animal.search.dto.response.AnimalDetailResponse;
@@ -31,7 +32,7 @@ public class SearchService {
 
     public AnimalDetailResponse getAnimalDetail(Long animalId) {
         Animal animal = animalRepository.findById(animalId)
-                .orElseThrow(() -> new IllegalArgumentException("해당 유기견 정보를 찾을 수 없습니다. ID: " + animalId));
+                .orElseThrow(() -> new NotFoundException("해당 유기견 정보를 찾을 수 없습니다. ID: " + animalId));
 
         Health health = healthInfoRepository.findByAnimal(animal).orElse(null);
         RescueInfo rescue = animal.getRescueInfo();
