@@ -5,9 +5,23 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 @Getter
-@AllArgsConstructor
 @NoArgsConstructor
+@AllArgsConstructor
 public class MatchRequest {
 
-    private Long assessmentId;
+    private String breed;
+    private String gender;
+    private Integer minAge;
+    private Integer maxAge;
+    private Double minWeight;
+    private Double maxWeight;
+
+    public boolean isValid() {
+        return breed != null && !breed.isBlank()
+                && gender != null && !gender.isBlank()
+                && minAge != null
+                && maxAge != null
+                && minWeight != null
+                && maxWeight != null;
+    }
 }

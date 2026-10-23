@@ -39,9 +39,6 @@ auth:
   refresh-cookie:
     secure: ${REFRESH_TOKEN_COOKIE_SECURE:true}
     same-site: ${REFRESH_TOKEN_COOKIE_SAME_SITE:None}
-ai:
-  server:
-    url: ${MATCH_AI_SERVER_URL}
 
 aws:
   s3:

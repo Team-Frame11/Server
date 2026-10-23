@@ -42,11 +42,6 @@ public class GlobalExceptionHandler {
         return ResponseEntity.badRequest().body(new MessageResponse(message));
     }
 
-    @ExceptionHandler(ExternalApiException.class)
-    public ResponseEntity<MessageResponse> handleExternalApi(ExternalApiException exception) {
-        return ResponseEntity.status(HttpStatus.BAD_GATEWAY).body(new MessageResponse(exception.getMessage()));
-    }
-
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<MessageResponse> handleConflict(Exception exception) {
         return ResponseEntity.status(HttpStatus.CONFLICT)
