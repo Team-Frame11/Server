@@ -28,10 +28,6 @@ public class MatchService {
     @Transactional
     public void saveMatchData(Long userId, MatchRequest request) {
 
-        if (!request.isValid()) {
-            throw new IllegalArgumentException("필수 매칭 조건 데이터가 누락되었습니다.");
-        }
-
         Optional<Match> existingMatch = matchRepository.findByUserId(userId);
 
         if (existingMatch.isPresent()) {

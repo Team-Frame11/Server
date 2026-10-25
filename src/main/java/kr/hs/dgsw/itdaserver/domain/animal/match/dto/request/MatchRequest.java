@@ -23,13 +23,4 @@ public class MatchRequest {
     private Double minWeight;
     @NotNull
     private Double maxWeight;
-
-    public boolean isValid() {
-        return breed != null && !breed.isBlank()
-                && gender != null && !gender.isBlank()
-                && minAge != null
-                && maxAge != null
-                && minWeight != null
-                && maxWeight != null;
-    }
 }

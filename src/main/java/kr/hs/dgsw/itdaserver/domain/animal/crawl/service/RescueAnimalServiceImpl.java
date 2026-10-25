@@ -62,6 +62,11 @@ public class RescueAnimalServiceImpl implements RescueAnimalService {
         Set<String> fetchedNumbers = new HashSet<>();
         boolean allPagesOk = true;
 
+        if(totalCount == 0){
+            log.info("조회 대상 없음");
+            return;
+        }
+
         for (int page = 1; page <= totalPage; page++) {
             RescueAnimalResponse response = page == 1 ? first : requestPage(page);
             if (!isNormalResponse(response, page)
@@ -87,7 +92,11 @@ public class RescueAnimalServiceImpl implements RescueAnimalService {
         int deleteCount = 0;
         if (allPagesOk) {
             log.info("조회 끝 삭제 동물 탐색");
-            deleteCount = deleteIfVoid(fetchedNumbers);
+            if(fetchedNumbers.isEmpty()){
+                log.info("삭제 대상 없음");
+            } else{
+                deleteCount = deleteIfVoid(fetchedNumbers);
+            }
         } else {
             log.warn("실패한 페이지가 있어 삭제를 건너뜁니다.");
         }
@@ -194,17 +203,15 @@ public class RescueAnimalServiceImpl implements RescueAnimalService {
     }
 
     private String deleteAnimal(String number) {
-        RescueInfo rescueInfo = rescueInfoRepository.findByNumber(number).orElse(null);
-        if (rescueInfo == null) {
+        Animal animal = animalRepository.findByRescueNumber(number).orElse(null);
+        if (animal == null) {
+            rescueInfoRepository.deleteByNumber(number);
             return null;
         }
-        String photoUrl = null;
-        Animal animal = animalRepository.findByRescueInfo(rescueInfo).orElse(null);
-        if (animal != null) {
-            healthRepository.findByAnimal(animal).ifPresent(healthRepository::delete);
-            photoUrl = animal.getPhotourl();
-            animalRepository.delete(animal);
-        }
+        RescueInfo rescueInfo = animal.getRescueInfo();
+        String photoUrl = animal.getPhotourl();
+        healthRepository.deleteByAnimal(animal);
+        animalRepository.delete(animal);
         rescueInfoRepository.delete(rescueInfo);
         return photoUrl;
     }

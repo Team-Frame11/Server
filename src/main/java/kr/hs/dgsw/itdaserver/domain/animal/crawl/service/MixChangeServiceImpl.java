@@ -22,7 +22,9 @@ import org.springframework.web.client.RestClientException;
 import java.net.URI;
 import java.time.Duration;
 import java.util.List;
-import java.util.Optional;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -40,9 +42,7 @@ public class MixChangeServiceImpl implements MixChangeService {
         log.info("믹스견 품종 확인 시작");
         String aiServerUrl = rescueProperties.aiServerUrl();
 
-        List<MixRequest> list = animalRepository.findByKindNm(MIX_BREED).stream()
-                .map(animal -> new MixRequest(animal.getId().intValue(), animal.getPhotourl()))
-                .toList();
+        List<MixRequest> list = animalRepository.findMixRequestsByKindNm(MIX_BREED);
         send(aiServerUrl, new MixBreedRequest(list));
         log.info("품종 변환 요청 보냄 전송한 교체 수 {}", list.size());
     }
@@ -73,19 +73,25 @@ public class MixChangeServiceImpl implements MixChangeService {
 
         int changed = 0;
         int skipped = 0;
+        List<Long> ids = mixResponse.mixInfoResponses().stream()
+                .filter(m -> m != null && m.id() != null)
+                .map(MixInfoResponse::id)
+                .toList();
+        Map<Long, Animal> animals = animalRepository.findAllById(ids).stream()
+                .collect(Collectors.toMap(Animal::getId, Function.identity()));
+
         for (MixInfoResponse m : mixResponse.mixInfoResponses()) {
             if (m == null || m.id() == null || m.breed() == null || m.breed().isBlank()) {
                 log.warn("id 또는 breed가 없는 결과를 건너뜁니다: {}", m);
                 skipped++;
                 continue;
             }
-            Optional<Animal> found = animalRepository.findById(m.id());
-            if (found.isEmpty()) {
+            Animal animal = animals.get(m.id());
+            if (animal == null) {
                 log.warn("id {}에 해당하는 동물이 없어 건너뜁니다.", m.id());
                 skipped++;
                 continue;
             }
-            Animal animal = found.get();
             animal.setBreed(m.breed());
             animal.setKindNm(m.breed());
             changed++;

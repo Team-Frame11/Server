@@ -67,7 +67,7 @@ public class AuthServiceImpl implements AuthService {
 
         }
         String jti = UUID.randomUUID().toString();
-        String accessToken = jwtProvider.createAccessToken(user.getId());
+        String accessToken = jwtProvider.createAccessToken(user.getId(), user.getRole());
         String refreshToken = jwtProvider.createRefreshToken(user.getId(), jti);
         refreshTokenRepository.save(
                 jti,
@@ -88,9 +88,8 @@ public class AuthServiceImpl implements AuthService {
             throw new InvalidTokenException();
         }
 
-        if (!userRepository.existsById(userId)) {
-            throw new InvalidTokenException();
-        }
+        User user = userRepository.findById(userId)
+                .orElseThrow(InvalidTokenException::new);
 
         boolean consumed = refreshTokenRepository.consume(jti, userId);
 
@@ -100,7 +99,7 @@ public class AuthServiceImpl implements AuthService {
 
         String newJti = UUID.randomUUID().toString();
 
-        String newAccessToken = jwtProvider.createAccessToken(userId);
+        String newAccessToken = jwtProvider.createAccessToken(userId, user.getRole());
         String newRefreshToken = jwtProvider.createRefreshToken(userId, newJti);
 
         refreshTokenRepository.save(
