@@ -79,6 +79,10 @@ public class RescueAnimalServiceImpl implements RescueAnimalService {
             Set<String> existingNumbers = rescueInfoRepository.findExistingNumbers(
                     items.stream().map(detail -> fit(detail.noticeNo(), 50)).toList());
             for (RescueAnimalInfo detail : items) {
+                if (detail.noticeNo() == null || detail.noticeNo().isBlank()) {
+                    log.warn("공고번호 누락으로 건너뜁니다.");
+                    continue;
+                }
                 String number = fit(detail.noticeNo(), 50);
                 fetchedNumbers.add(number);
                 if (!existingNumbers.contains(number) && saveAnimal(detail)) {
@@ -148,26 +152,27 @@ public class RescueAnimalServiceImpl implements RescueAnimalService {
     }
 
     private void saveIfNew(RescueAnimalInfo detail, Float weight, String photoUrl) {
+
+
         RescueInfo rescueInfo = RescueInfo.builder()
                 .number(fit(detail.noticeNo(), 50))
-                .location(fit(detail.happenPlace(), 50))
-                .center(fit(detail.careNm(), 50))
-                .organ(fit(detail.orgNm(), 50))
-                .centernumber(fit(detail.careTel(), 50))
+                .location(fit(detail.happenPlace() != null ? detail.happenPlace() : "정보 없음", 50))
+                .center(fit(detail.careNm() != null ? detail.careNm() : "정보 없음", 50))
+                .organ(fit(detail.orgNm() != null ? detail.orgNm() : "정보 없음", 50))
+                .centernumber(fit(detail.careTel() != null  ? detail.careTel() : "정보 없음", 50))
                 .build();
         rescueInfoRepository.save(rescueInfo);
-
         Animal animal = Animal.builder()
                 .photourl(fit(photoUrl, 255))
                 .gender(toGender(detail.sexCd()))
-                .breed(fit(detail.kindFullNm(), 100))
-                .color(fit(detail.colorCd(), 50))
-                .age(fit(detail.age(), 50))
+                .breed(fit(detail.kindFullNm() != null ? detail.kindFullNm() : "미상" , 100))
+                .color(fit(detail.colorCd() != null ? detail.colorCd() : "정보 없음", 50))
+                .age(fit(detail.age() != null ? detail.age() : "정보 없음", 50))
                 .weight(weight)
                 .neutering("Y".equals(detail.neuterYn()))
                 .rescueInfo(rescueInfo)
-                .upKind(fit(detail.upKind(), 10))
-                .kindNm(fit(detail.kindNm(), 50))
+                .upKind(fit(detail.upKind() != null ? detail.upKind() : "미상", 10))
+                .kindNm(fit(detail.kindNm() != null ? detail.kindNm() : "미상", 50))
                 .build();
         animalRepository.save(animal);
 

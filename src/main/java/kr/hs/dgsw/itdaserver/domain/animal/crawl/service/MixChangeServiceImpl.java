@@ -43,6 +43,10 @@ public class MixChangeServiceImpl implements MixChangeService {
         String aiServerUrl = rescueProperties.aiServerUrl();
 
         List<MixRequest> list = animalRepository.findMixRequestsByKindNm(MIX_BREED);
+        if(list.isEmpty()){
+            log.info("믹스견 없음");
+            return;
+        }
         send(aiServerUrl, new MixBreedRequest(list));
         log.info("품종 변환 요청 보냄 전송한 교체 수 {}", list.size());
     }
