@@ -70,7 +70,7 @@ public class SecurityConfig {
                         "/auth/check-username",
                         "/auth/logout"
                 ).permitAll()
-                .requestMatchers(HttpMethod.POST, "/api/rescue/breed/callback").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/rescue/breed/callback").hasRole("ADMIN")
                 .requestMatchers("/api/rescue/crawl", "/api/rescue/breed/change").hasRole("ADMIN")
                 .requestMatchers("/admin/**").hasRole("ADMIN")
                 .anyRequest().authenticated()

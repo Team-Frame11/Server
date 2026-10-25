@@ -23,6 +23,8 @@ import org.springframework.web.client.RestClientException;
 
 import java.net.URI;
 import java.time.Duration;
+import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 @Service
@@ -57,23 +59,24 @@ public class RescueAnimalServiceImpl implements RescueAnimalService {
         }
         int totalCount = first.response().body().totalCount();
         int totalPage = (int) Math.ceil((double) totalCount / NUM_OF_ROWS);
+        Set<String> fetchedNumbers = new HashSet<>();
+        boolean allPagesOk = true;
 
         for (int page = 1; page <= totalPage; page++) {
-            RescueAnimalResponse response = requestPage(page);
-            if (!isNormalResponse(response, page)) {
-                continue;
-            }
-            if(response.response().body().items() == null){
+            RescueAnimalResponse response = page == 1 ? first : requestPage(page);
+            if (!isNormalResponse(response, page)
+                    || response.response().body().items() == null
+                    || response.response().body().items().item() == null) {
+                allPagesOk = false;
                 continue;
             }
             var items = response.response().body().items().item();
-            if (items == null) {
-                continue;
-            }
             Set<String> existingNumbers = rescueInfoRepository.findExistingNumbers(
-                    items.stream().map(RescueAnimalInfo::noticeNo).toList());
+                    items.stream().map(detail -> fit(detail.noticeNo(), 50)).toList());
             for (RescueAnimalInfo detail : items) {
-                if (!existingNumbers.contains(detail.noticeNo()) && saveAnimal(detail)) {
+                String number = fit(detail.noticeNo(), 50);
+                fetchedNumbers.add(number);
+                if (!existingNumbers.contains(number) && saveAnimal(detail)) {
                     count++;
                 }
                 check++;
@@ -81,7 +84,15 @@ public class RescueAnimalServiceImpl implements RescueAnimalService {
             Thread.sleep(REQUEST_PER_SECOND_GUARD_MS);
         }
 
-        log.info("조회 끝 발견된 동물: {}, 새로 가져온 동물: {}", check, count);
+        int deleteCount = 0;
+        if (allPagesOk) {
+            log.info("조회 끝 삭제 동물 탐색");
+            deleteCount = deleteIfVoid(fetchedNumbers);
+        } else {
+            log.warn("실패한 페이지가 있어 삭제를 건너뜁니다.");
+        }
+
+        log.info("조회 끝 발견된 동물: {}, 새로 가져온 동물: {}, 삭제한 동물: {}", check, count, deleteCount);
     }
 
     private boolean saveAnimal(RescueAnimalInfo detail) {
@@ -160,6 +171,42 @@ public class RescueAnimalServiceImpl implements RescueAnimalService {
                 .canine(vaccineStatus(healthChk, "홍역"))
                 .build();
         healthRepository.save(health);
+    }
+
+    private int deleteIfVoid(Set<String> fetchedNumbers){
+        int count = 0;
+        List<String> dbNumber = rescueInfoRepository.findByNoticeNumber();
+
+        for(String number : dbNumber){
+            if(fetchedNumbers.contains(number)){
+                continue;
+            }
+            try {
+                String photoUrl = transactionTemplate.execute(status -> deleteAnimal(number));
+                imageStorage.delete(photoUrl);
+                count++;
+            } catch (RuntimeException e) {
+                log.warn("공고번호 {} 삭제 실패: {}", number, e.getMessage());
+            }
+        }
+
+        return count;
+    }
+
+    private String deleteAnimal(String number) {
+        RescueInfo rescueInfo = rescueInfoRepository.findByNumber(number).orElse(null);
+        if (rescueInfo == null) {
+            return null;
+        }
+        String photoUrl = null;
+        Animal animal = animalRepository.findByRescueInfo(rescueInfo).orElse(null);
+        if (animal != null) {
+            healthRepository.findByAnimal(animal).ifPresent(healthRepository::delete);
+            photoUrl = animal.getPhotourl();
+            animalRepository.delete(animal);
+        }
+        rescueInfoRepository.delete(rescueInfo);
+        return photoUrl;
     }
 
     private static Float parseWeight(String weight) {

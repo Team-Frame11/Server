@@ -11,6 +11,5 @@ import java.util.Optional;
 public interface AnimalRepository extends JpaRepository<Animal, Long> {
     Optional<Animal> findByRescueInfo(RescueInfo rescueInfo);
 
-
     List<Animal> findByKindNm(String kindNm);
 }
