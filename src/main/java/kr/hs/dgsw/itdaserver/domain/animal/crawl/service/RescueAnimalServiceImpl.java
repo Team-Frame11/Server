@@ -63,6 +63,9 @@ public class RescueAnimalServiceImpl implements RescueAnimalService {
             if (!isNormalResponse(response, page)) {
                 continue;
             }
+            if(response.response().body().items() == null){
+                continue;
+            }
             var items = response.response().body().items().item();
             if (items == null) {
                 continue;
