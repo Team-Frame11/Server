@@ -1,5 +1,7 @@
 package kr.hs.dgsw.itdaserver.domain.auth.controller;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
@@ -20,6 +22,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 
+@Tag(name = "01. 인증 API", description = "회원가입, 로그인 및 JWT 토큰 관리 API")
 @RestController
 public class AuthController {
     private static final String REFRESH_TOKEN_COOKIE = "refreshToken";
@@ -38,6 +41,7 @@ public class AuthController {
         this.refreshCookieProperties = refreshCookieProperties;
     }
 
+    @Operation(summary = "회원가입")
     @PostMapping("/auth/signup")
     public MessageResponse signup(
             @RequestBody
@@ -47,6 +51,7 @@ public class AuthController {
         return new MessageResponse(authService.signup(request));
     }
 
+    @Operation(summary = "로그인")
     @PostMapping("/auth/login")
     public ResponseEntity<TokenResponse> login(
             @RequestBody
@@ -56,6 +61,7 @@ public class AuthController {
         return toTokenResponse(authService.login(request), "로그인 완료");
     }
 
+    @Operation(summary = "토큰 재발급")
     @PostMapping("/auth/refresh")
     public ResponseEntity<TokenResponse> refresh(
             @CookieValue(value = REFRESH_TOKEN_COOKIE, required = false)
@@ -84,6 +90,7 @@ public class AuthController {
                 .body(new TokenResponse(tokens.accessToken(), message));
     }
 
+    @Operation(summary = "내 정보 조회")
     @GetMapping("/auth/me")
     public MeResponse me(
             @AuthenticationPrincipal
@@ -92,6 +99,7 @@ public class AuthController {
         return authService.me(userId);
     }
 
+    @Operation(summary = "아이디 중복 확인")
     @GetMapping("/auth/check-username")
     public UsernameAvailabilityResponse checkUsername(
             @RequestParam
@@ -108,6 +116,7 @@ public class AuthController {
         return new UsernameAvailabilityResponse(available, message);
     }
 
+    @Operation(summary = "로그아웃")
     @PostMapping("/auth/logout")
     public ResponseEntity<MessageResponse> logout(
             @CookieValue(value = REFRESH_TOKEN_COOKIE, required = false) String refreshToken

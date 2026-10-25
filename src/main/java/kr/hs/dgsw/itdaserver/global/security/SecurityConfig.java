@@ -68,7 +68,10 @@ public class SecurityConfig {
                         "/auth/login",
                         "/auth/refresh",
                         "/auth/check-username",
-                        "/auth/logout"
+                        "/auth/logout",
+                        "/v3/api-docs/**",
+                        "/swagger-ui/**",
+                        "/swagger-ui.html"
                 ).permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/rescue/breed/callback").hasRole("ADMIN")
                 .requestMatchers("/api/rescue/crawl", "/api/rescue/breed/change").hasRole("ADMIN")

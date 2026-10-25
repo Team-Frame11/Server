@@ -1,5 +1,9 @@
 package kr.hs.dgsw.itdaserver.domain.animal.match.controller;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.access.AccessDeniedException;
 import kr.hs.dgsw.itdaserver.domain.animal.match.dto.request.MatchRequest;
@@ -13,6 +17,7 @@ import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+@Tag(name = "04. 매칭 API", description = "AI 인터뷰 추천 조건 저장 및 맞춤 유기동물 조회 API")
 @Slf4j
 @RestController
 @RequestMapping("/api/v1/matches")
@@ -21,11 +26,12 @@ public class MatchController {
 
     private final MatchService matchService;
 
+    @Operation(summary = "AI 매칭 결과 저장")
     @PostMapping("/{userId}")
     public ResponseEntity<String> saveMatchResult(
             @PathVariable Long userId,
             @AuthenticationPrincipal Long loginUserId,
-            @RequestBody MatchRequest request
+            @Valid @RequestBody MatchRequest request
     ) {
         checkOwner(userId, loginUserId);
         log.info("유저 ID {}의 AI 매칭 결과 저장 요청", userId);
@@ -34,11 +40,12 @@ public class MatchController {
         return ResponseEntity.ok("AI 인터뷰 결과가 성공적으로 저장되었습니다.");
     }
 
+    @Operation(summary = "매칭 유기동물 조회")
     @GetMapping("/{userId}")
     public ResponseEntity<Page<SearchResponse>> getMatchResult(
             @PathVariable Long userId,
             @AuthenticationPrincipal Long loginUserId,
-            @PageableDefault(size = 30, page = 0) Pageable pageable
+            @ParameterObject @PageableDefault(size = 30, page = 0) Pageable pageable
     ) {
         checkOwner(userId, loginUserId);
         log.info("유저 ID {}의 AI 매칭 검색 요청: 페이지={}", userId, pageable.getPageNumber());

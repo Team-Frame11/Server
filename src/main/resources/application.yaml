@@ -39,11 +39,13 @@ auth:
   refresh-cookie:
     secure: ${REFRESH_TOKEN_COOKIE_SECURE:true}
     same-site: ${REFRESH_TOKEN_COOKIE_SAME_SITE:None}
-ai:
-  server:
-    url: ${MATCH_AI_SERVER_URL}
 
 aws:
   s3:
     bucket: ${AWS_S3_BUCKET}
     region: ${AWS_REGION:ap-northeast-2}
+
+springdoc:
+  swagger-ui:
+    tags-sorter: alpha
+    operations-sorter: alpha
