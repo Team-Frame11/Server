@@ -4,6 +4,9 @@ package kr.hs.dgsw.itdaserver.domain.animal.repository;
 import kr.hs.dgsw.itdaserver.domain.animal.entity.Animal;
 import kr.hs.dgsw.itdaserver.domain.animal.entity.RescueInfo;
 import kr.hs.dgsw.itdaserver.domain.animal.crawl.dto.request.MixRequest;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -20,4 +23,13 @@ public interface AnimalRepository extends JpaRepository<Animal, Long> {
 
     @Query("select a from Animal a join fetch a.rescueInfo r where r.number = :number")
     Optional<Animal> findByRescueNumber(@Param("number") String number);
+
+    @EntityGraph(attributePaths = "rescueInfo")
+    Page<Animal> findByState(String state, Pageable pageable);
+
+    @EntityGraph(attributePaths = "rescueInfo")
+    Page<Animal> findByStateAndUpKind(String state, String upKind, Pageable pageable);
+
+    @EntityGraph(attributePaths = "rescueInfo")
+    Optional<Animal> findWithRescueInfoById(Long id);
 }
