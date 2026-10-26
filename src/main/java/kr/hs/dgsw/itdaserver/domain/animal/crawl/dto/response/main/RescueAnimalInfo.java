@@ -21,11 +21,11 @@ public record RescueAnimalInfo(
         @JsonProperty("careTel") String careTel,
         @JsonProperty("careAddr") String careAddr,
         @JsonProperty("orgNm") String orgNm,
-        @JsonProperty("processState") String processState,
         @JsonProperty("happenPlace") String happenPlace,
         @JsonProperty("healthChk") String healthChk,
         @JsonProperty("kindNm") String kindNm,
-        @JsonProperty("upKindNm") String upKind
+        @JsonProperty("upKindNm") String upKind,
+        @JsonProperty("processState") String state
 
 
 ) {

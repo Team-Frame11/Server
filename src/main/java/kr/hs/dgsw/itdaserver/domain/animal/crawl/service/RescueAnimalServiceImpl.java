@@ -14,11 +14,10 @@ import kr.hs.dgsw.itdaserver.global.http.HttpClients;
 import kr.hs.dgsw.itdaserver.global.s3.ImageStorage;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClientException;
 
 import java.net.URI;
@@ -139,16 +138,49 @@ public class RescueAnimalServiceImpl implements RescueAnimalService {
         if (photoUrl == null || photoUrl.isBlank()) {
             throw new IllegalArgumentException("사진 주소가 없습니다.");
         }
-        ResponseEntity<byte[]> photo = restClient.get()
-                .uri(URI.create(photoUrl))
-                .retrieve()
-                .toEntity(byte[].class);
-        MediaType type = photo.getHeaders().getContentType();
-        if (type == null) {
+        String safeUrl = photoUrl.replace("[", "%5B").replace("]", "%5D");
+        byte[] photo = downloadPhoto(safeUrl);
+        String contentType = detectImageType(photo);
+        if (contentType == null) {
             throw new IllegalArgumentException("사진 형식을 알 수 없습니다.");
         }
-        String contentType = type.getType() + "/" + type.getSubtype();
-        return imageStorage.upload(photo.getBody(), contentType, PHOTO_FOLDER);
+        return imageStorage.upload(photo, contentType, PHOTO_FOLDER);
+    }
+
+    private byte[] downloadPhoto(String photoUrl) {
+        try {
+            return requestPhoto(photoUrl);
+        } catch (ResourceAccessException e) {
+            log.info("사진 다운로드 재시도: {}", photoUrl);
+            return requestPhoto(photoUrl);
+        }
+    }
+
+    private byte[] requestPhoto(String photoUrl) {
+        return restClient.get()
+                .uri(URI.create(photoUrl))
+                .retrieve()
+                .body(byte[].class);
+    }
+
+    private static String detectImageType(byte[] bytes) {
+        if (bytes == null || bytes.length < 12) {
+            return null;
+        }
+        if ((bytes[0] & 0xFF) == 0xFF && (bytes[1] & 0xFF) == 0xD8 && (bytes[2] & 0xFF) == 0xFF) {
+            return "image/jpeg";
+        }
+        if ((bytes[0] & 0xFF) == 0x89 && bytes[1] == 'P' && bytes[2] == 'N' && bytes[3] == 'G') {
+            return "image/png";
+        }
+        if (bytes[0] == 'G' && bytes[1] == 'I' && bytes[2] == 'F') {
+            return "image/gif";
+        }
+        if (bytes[0] == 'R' && bytes[1] == 'I' && bytes[2] == 'F' && bytes[3] == 'F'
+                && bytes[8] == 'W' && bytes[9] == 'E' && bytes[10] == 'B' && bytes[11] == 'P') {
+            return "image/webp";
+        }
+        return null;
     }
 
     private void saveIfNew(RescueAnimalInfo detail, Float weight, String photoUrl) {
@@ -173,6 +205,7 @@ public class RescueAnimalServiceImpl implements RescueAnimalService {
                 .rescueInfo(rescueInfo)
                 .upKind(fit(detail.upKind() != null ? detail.upKind() : "미상", 10))
                 .kindNm(fit(detail.kindNm() != null ? detail.kindNm() : "미상", 50))
+                .state(detail.state())
                 .build();
         animalRepository.save(animal);
 
