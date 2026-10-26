@@ -32,4 +32,7 @@ public interface AnimalRepository extends JpaRepository<Animal, Long> {
 
     @EntityGraph(attributePaths = "rescueInfo")
     Optional<Animal> findWithRescueInfoById(Long id);
+
+    @Query("select r.breed from Animal r")
+    List<String> findBreed();
 }

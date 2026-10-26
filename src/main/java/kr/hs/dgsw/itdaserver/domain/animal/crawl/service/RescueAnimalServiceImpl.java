@@ -1,6 +1,7 @@
 package kr.hs.dgsw.itdaserver.domain.animal.crawl.service;
 
 import kr.hs.dgsw.itdaserver.domain.animal.crawl.config.RescueProperties;
+import kr.hs.dgsw.itdaserver.domain.animal.crawl.dto.response.AnimalBreedResponse;
 import kr.hs.dgsw.itdaserver.domain.animal.crawl.dto.response.RescueAnimalResponse;
 import kr.hs.dgsw.itdaserver.domain.animal.crawl.dto.response.main.RescueAnimalInfo;
 import kr.hs.dgsw.itdaserver.domain.animal.crawl.port.RescueAnimalService;
@@ -22,6 +23,7 @@ import org.springframework.web.client.RestClientException;
 
 import java.net.URI;
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -314,5 +316,19 @@ public class RescueAnimalServiceImpl implements RescueAnimalService {
             return value;
         }
         return value.substring(0, maxLength);
+    }
+
+    @Override
+    public List<AnimalBreedResponse> searchBreed() throws Exception{
+        List<Animal> animals = animalRepository.findAll();
+
+        List<AnimalBreedResponse> animalBreedResponses = new ArrayList<>();
+
+        for(Animal animal : animals){
+            AnimalBreedResponse animalBreedResponse = AnimalBreedResponse.from(animal);
+            animalBreedResponses.add(animalBreedResponse);
+        }
+
+        return animalBreedResponses;
     }
 }
