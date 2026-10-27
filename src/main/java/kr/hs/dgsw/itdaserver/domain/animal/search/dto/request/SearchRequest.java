@@ -17,6 +17,8 @@ public class SearchRequest {
     private Double minWeight;
     private Double maxWeight;
     private String organ;
+    private String center;
+    private String state;
 
     public static SearchRequest from(Match match) {
         return SearchRequest.builder()

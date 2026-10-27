@@ -19,6 +19,7 @@ import org.springframework.data.support.PageableExecutionUtils;
 import org.springframework.stereotype.Repository;
 import org.springframework.util.StringUtils;
 
+import java.time.LocalDate; // 🌟 추가
 import java.util.ArrayList;
 import java.util.List;
 
@@ -32,7 +33,8 @@ public class AnimalQueryRepository {
     private final JPAQueryFactory queryFactory;
 
     public Page<SearchResponse> findMatchingAnimals(SearchRequest request, Pageable pageable) {
-        boolean needsRescueJoin = StringUtils.hasText(request.getOrgan());
+        boolean needsRescueJoin = StringUtils.hasText(request.getOrgan())
+                || StringUtils.hasText(request.getCenter());
 
         JPAQuery<SearchResponse> contentQuery = queryFactory
                 .select(Projections.constructor(SearchResponse.class,
@@ -79,15 +81,27 @@ public class AnimalQueryRepository {
 
     private Predicate[] searchConditions(SearchRequest request) {
         return new Predicate[]{
-                organEq(request.getOrgan()),
+                stateContains(request.getState()),
+                organContains(request.getOrgan()),
                 breedContains(request.getBreed()),
+                centerContains(request.getCenter()),
                 genderEq(request.getGender()),
                 ageBetween(request.getMinAge(), request.getMaxAge()),
                 weightBetween(request.getMinWeight(), request.getMaxWeight())
         };
     }
 
-    private BooleanExpression organEq(String organ) {
+    private BooleanExpression stateContains(String state) {
+        if (!StringUtils.hasText(state)) return null;
+        return animal.state.contains(state);
+    }
+
+    private BooleanExpression centerContains(String center) {
+        if (!StringUtils.hasText(center)) return null;
+        return rescueInfo.center.contains(center);
+    }
+
+    private BooleanExpression organContains(String organ) {
         if (!StringUtils.hasText(organ)) return null;
         return rescueInfo.organ.contains(organ);
     }
@@ -103,8 +117,9 @@ public class AnimalQueryRepository {
     }
 
     private NumberExpression<Integer> ageYears() {
-        return Expressions.numberTemplate(Integer.class,
-                "function('itda_animal_age', {0})", animal.age);
+        int currentYear = LocalDate.now().getYear();
+        NumberExpression<Integer> birthYear = animal.age.substring(0, 4).castToNum(Integer.class);
+        return Expressions.asNumber(currentYear).subtract(birthYear);
     }
 
     private BooleanExpression ageBetween(Integer minAge, Integer maxAge) {
