@@ -38,10 +38,10 @@ public class AnimalQueryRepository {
                 .select(Projections.constructor(SearchResponse.class,
                         animal.id,
                         animal.breed,
+                        animal.photourl,
                         animal.gender,
                         animal.age,
-                        animal.weight,
-                        animal.photourl
+                        animal.weight
                 ))
                 .from(animal);
 

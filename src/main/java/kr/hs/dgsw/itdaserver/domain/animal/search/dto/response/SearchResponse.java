@@ -1,11 +1,15 @@
 package kr.hs.dgsw.itdaserver.domain.animal.search.dto.response;
 
 import kr.hs.dgsw.itdaserver.domain.animal.entity.Animal;
+import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 @Getter
 @Builder
+@AllArgsConstructor
+@NoArgsConstructor
 public class SearchResponse {
 
     private Long animalId;
