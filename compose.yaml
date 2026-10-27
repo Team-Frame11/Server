@@ -55,3 +55,4 @@ services:
 volumes:
   itda-postgres-data:
   itda-redis-data:
+

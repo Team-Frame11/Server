@@ -57,3 +57,13 @@ jobs:
             curl -sf -X DELETE -H "Authorization: Bearer $TOKEN" \
               "https://hub.docker.com/v2/repositories/$DOCKERHUB_USERNAME/$REPO/tags/$tag/"
           done
+
+      - name: Deploy to EC2 (Blue/Green)
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USERNAME }}
+          key: ${{ secrets.EC2_SSH_KEY }}
+          script: |
+            chmod +x ~/auth-server/deploy.sh
+            bash ~/auth-server/deploy.sh
