@@ -16,14 +16,7 @@ public class SearchRequest {
     private Integer maxAge;
     private Double minWeight;
     private Double maxWeight;
-
-    private String status;
-    private String type;
-    private Boolean neutering;
-    private String color;
     private String organ;
-    private String location;
-    private String center;
 
     public static SearchRequest from(Match match) {
         return SearchRequest.builder()

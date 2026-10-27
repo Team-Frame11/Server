@@ -13,6 +13,7 @@ public class SearchResponse {
     private String photoUrl;
     private String gender;
     private String age;
+    private Float weight;
 
     public static SearchResponse of(Animal animal) {
         return SearchResponse.builder()
@@ -21,6 +22,7 @@ public class SearchResponse {
                 .photoUrl(animal.getPhotourl())
                 .gender(animal.getGender())
                 .age(animal.getAge())
+                .weight(animal.getWeight())
                 .build();
     }
 }
