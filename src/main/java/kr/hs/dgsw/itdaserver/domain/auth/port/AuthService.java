@@ -1,5 +1,6 @@
 package kr.hs.dgsw.itdaserver.domain.auth.port;
 
+import kr.hs.dgsw.itdaserver.domain.auth.dto.request.ChangePasswordRequest;
 import kr.hs.dgsw.itdaserver.domain.auth.dto.request.LoginRequest;
 import kr.hs.dgsw.itdaserver.domain.auth.dto.request.SignupRequest;
 import kr.hs.dgsw.itdaserver.domain.auth.dto.response.MeResponse;
@@ -17,4 +18,6 @@ public interface AuthService {
     boolean isUsernameAvailable(String username);
 
     void logout(String refreshToken);
+
+    String changePassword(Long userId, ChangePasswordRequest request);
 }
