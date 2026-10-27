@@ -8,6 +8,12 @@ jobs:
   build-and-push:
     runs-on: ubuntu-latest
 
+
+    env:
+      REPO: anrhks1124/itda-server
+      KEEP: 5
+
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -37,8 +43,6 @@ jobs:
         env:
           DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
           DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
-          REPO: itda-server
-          KEEP: 5
         run: |
           TOKEN=$(jq -n --arg u "$DOCKERHUB_USERNAME" --arg s "$DOCKERHUB_TOKEN" '{identifier: $u, secret: $s}' \
             | curl -sf -X POST https://hub.docker.com/v2/auth/token -H "Content-Type: application/json" -d @- \
