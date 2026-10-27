@@ -10,7 +10,7 @@ jobs:
 
 
     env:
-      REPO: anrhks1124/itda-server
+      REPO: itda-server
       KEEP: 5
 
 
@@ -65,5 +65,5 @@ jobs:
           username: ${{ secrets.EC2_USERNAME }}
           key: ${{ secrets.EC2_SSH_KEY }}
           script: |
-            chmod +x ~/auth-server/deploy.sh
-            bash ~/auth-server/deploy.sh
+            chmod +x ~/api-server/deploy.sh
+            bash ~/api-server/deploy.sh
