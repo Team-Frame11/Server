@@ -9,3 +9,6 @@ build
 logs
 tmp
 temp
+.DS_Store
+docs
+scripts
