@@ -1,5 +1,8 @@
 package kr.hs.dgsw.itdaserver.domain.post.controller;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springdoc.core.annotations.ParameterObject;
 import jakarta.validation.Validator;
 import kr.hs.dgsw.itdaserver.domain.post.dto.request.PostRequest;
 import kr.hs.dgsw.itdaserver.domain.post.dto.response.PostItemResponse;
@@ -15,6 +18,7 @@ import org.springframework.web.multipart.MultipartFile;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.json.JsonMapper;
 
+@Tag(name = "02. 제보/게시판 API", description = "게시글(제보/입양 등) CRUD API")
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/posts")
@@ -24,16 +28,19 @@ public class PostController {
     private final JsonMapper jsonMapper;
     private final Validator validator;
 
+    @Operation(summary = "게시글 목록 조회 및 검색")
     @GetMapping
-    public ResponseEntity<PostPageResponse> searchPosts(@ModelAttribute PostSearchCondition condition) {
+    public ResponseEntity<PostPageResponse> searchPosts(@ParameterObject @ModelAttribute PostSearchCondition condition) {
         return ResponseEntity.ok(postService.searchPosts(condition));
     }
 
+    @Operation(summary = "게시글 상세 조회")
     @GetMapping("/{id}")
     public ResponseEntity<PostItemResponse> getPost(@PathVariable Long id) {
         return ResponseEntity.ok(postService.getPost(id));
     }
 
+    @Operation(summary = "게시글 작성")
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<PostItemResponse> makePost(@AuthenticationPrincipal Long userId,
                                                      @RequestPart("post") String post,
@@ -41,6 +48,7 @@ public class PostController {
         return ResponseEntity.status(201).body(postService.makePost(userId, parsePostRequest(post), image));
     }
 
+    @Operation(summary = "게시글 수정")
     @PutMapping("/update/{id}")
     public ResponseEntity<PostItemResponse> updatePost(@AuthenticationPrincipal Long userId,
                                                        @RequestPart("post") String post,
@@ -49,6 +57,7 @@ public class PostController {
         return ResponseEntity.ok(postService.updatePost(userId, id, parsePostRequest(post), image));
     }
 
+    @Operation(summary = "게시글 삭제")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deletePost(@AuthenticationPrincipal Long userId, @PathVariable Long id) {
         postService.deletePost(userId, id);

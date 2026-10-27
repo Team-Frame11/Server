@@ -1,6 +1,7 @@
 package kr.hs.dgsw.itdaserver.domain.animal.crawl.service;
 
 import kr.hs.dgsw.itdaserver.domain.animal.crawl.config.RescueProperties;
+import kr.hs.dgsw.itdaserver.domain.animal.crawl.dto.response.AnimalBreedResponse;
 import kr.hs.dgsw.itdaserver.domain.animal.crawl.dto.response.RescueAnimalResponse;
 import kr.hs.dgsw.itdaserver.domain.animal.crawl.dto.response.main.RescueAnimalInfo;
 import kr.hs.dgsw.itdaserver.domain.animal.crawl.port.RescueAnimalService;
@@ -14,15 +15,17 @@ import kr.hs.dgsw.itdaserver.global.http.HttpClients;
 import kr.hs.dgsw.itdaserver.global.s3.ImageStorage;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClientException;
 
 import java.net.URI;
 import java.time.Duration;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 @Service
@@ -57,20 +60,33 @@ public class RescueAnimalServiceImpl implements RescueAnimalService {
         }
         int totalCount = first.response().body().totalCount();
         int totalPage = (int) Math.ceil((double) totalCount / NUM_OF_ROWS);
+        Set<String> fetchedNumbers = new HashSet<>();
+        boolean allPagesOk = true;
+
+        if(totalCount == 0){
+            log.info("조회 대상 없음");
+            return;
+        }
 
         for (int page = 1; page <= totalPage; page++) {
-            RescueAnimalResponse response = requestPage(page);
-            if (!isNormalResponse(response, page)) {
+            RescueAnimalResponse response = page == 1 ? first : requestPage(page);
+            if (!isNormalResponse(response, page)
+                    || response.response().body().items() == null
+                    || response.response().body().items().item() == null) {
+                allPagesOk = false;
                 continue;
             }
             var items = response.response().body().items().item();
-            if (items == null) {
-                continue;
-            }
             Set<String> existingNumbers = rescueInfoRepository.findExistingNumbers(
-                    items.stream().map(RescueAnimalInfo::noticeNo).toList());
+                    items.stream().map(detail -> fit(detail.noticeNo(), 50)).toList());
             for (RescueAnimalInfo detail : items) {
-                if (!existingNumbers.contains(detail.noticeNo()) && saveAnimal(detail)) {
+                if (detail.noticeNo() == null || detail.noticeNo().isBlank()) {
+                    log.warn("공고번호 누락으로 건너뜁니다.");
+                    continue;
+                }
+                String number = fit(detail.noticeNo(), 50);
+                fetchedNumbers.add(number);
+                if (!existingNumbers.contains(number) && saveAnimal(detail)) {
                     count++;
                 }
                 check++;
@@ -78,7 +94,19 @@ public class RescueAnimalServiceImpl implements RescueAnimalService {
             Thread.sleep(REQUEST_PER_SECOND_GUARD_MS);
         }
 
-        log.info("조회 끝 발견된 동물: {}, 새로 가져온 동물: {}", check, count);
+        int deleteCount = 0;
+        if (allPagesOk) {
+            log.info("조회 끝 삭제 동물 탐색");
+            if(fetchedNumbers.isEmpty()){
+                log.info("삭제 대상 없음");
+            } else{
+                deleteCount = deleteIfVoid(fetchedNumbers);
+            }
+        } else {
+            log.warn("실패한 페이지가 있어 삭제를 건너뜁니다.");
+        }
+
+        log.info("조회 끝 발견된 동물: {}, 새로 가져온 동물: {}, 삭제한 동물: {}", check, count, deleteCount);
     }
 
     private boolean saveAnimal(RescueAnimalInfo detail) {
@@ -112,39 +140,74 @@ public class RescueAnimalServiceImpl implements RescueAnimalService {
         if (photoUrl == null || photoUrl.isBlank()) {
             throw new IllegalArgumentException("사진 주소가 없습니다.");
         }
-        ResponseEntity<byte[]> photo = restClient.get()
-                .uri(URI.create(photoUrl))
-                .retrieve()
-                .toEntity(byte[].class);
-        MediaType type = photo.getHeaders().getContentType();
-        if (type == null) {
+        String safeUrl = photoUrl.replace("[", "%5B").replace("]", "%5D");
+        byte[] photo = downloadPhoto(safeUrl);
+        String contentType = detectImageType(photo);
+        if (contentType == null) {
             throw new IllegalArgumentException("사진 형식을 알 수 없습니다.");
         }
-        String contentType = type.getType() + "/" + type.getSubtype();
-        return imageStorage.upload(photo.getBody(), contentType, PHOTO_FOLDER);
+        return imageStorage.upload(photo, contentType, PHOTO_FOLDER);
+    }
+
+    private byte[] downloadPhoto(String photoUrl) {
+        try {
+            return requestPhoto(photoUrl);
+        } catch (ResourceAccessException e) {
+            log.info("사진 다운로드 재시도: {}", photoUrl);
+            return requestPhoto(photoUrl);
+        }
+    }
+
+    private byte[] requestPhoto(String photoUrl) {
+        return restClient.get()
+                .uri(URI.create(photoUrl))
+                .retrieve()
+                .body(byte[].class);
+    }
+
+    private static String detectImageType(byte[] bytes) {
+        if (bytes == null || bytes.length < 12) {
+            return null;
+        }
+        if ((bytes[0] & 0xFF) == 0xFF && (bytes[1] & 0xFF) == 0xD8 && (bytes[2] & 0xFF) == 0xFF) {
+            return "image/jpeg";
+        }
+        if ((bytes[0] & 0xFF) == 0x89 && bytes[1] == 'P' && bytes[2] == 'N' && bytes[3] == 'G') {
+            return "image/png";
+        }
+        if (bytes[0] == 'G' && bytes[1] == 'I' && bytes[2] == 'F') {
+            return "image/gif";
+        }
+        if (bytes[0] == 'R' && bytes[1] == 'I' && bytes[2] == 'F' && bytes[3] == 'F'
+                && bytes[8] == 'W' && bytes[9] == 'E' && bytes[10] == 'B' && bytes[11] == 'P') {
+            return "image/webp";
+        }
+        return null;
     }
 
     private void saveIfNew(RescueAnimalInfo detail, Float weight, String photoUrl) {
+
+
         RescueInfo rescueInfo = RescueInfo.builder()
                 .number(fit(detail.noticeNo(), 50))
-                .location(fit(detail.happenPlace(), 50))
-                .center(fit(detail.careNm(), 50))
-                .organ(fit(detail.orgNm(), 50))
-                .centernumber(fit(detail.careTel(), 50))
+                .location(fit(detail.happenPlace() != null ? detail.happenPlace() : "정보 없음", 50))
+                .center(fit(detail.careNm() != null ? detail.careNm() : "정보 없음", 50))
+                .organ(fit(detail.orgNm() != null ? detail.orgNm() : "정보 없음", 50))
+                .centernumber(fit(detail.careTel() != null  ? detail.careTel() : "정보 없음", 50))
                 .build();
         rescueInfoRepository.save(rescueInfo);
-
         Animal animal = Animal.builder()
                 .photourl(fit(photoUrl, 255))
                 .gender(toGender(detail.sexCd()))
-                .breed(fit(detail.kindFullNm(), 100))
-                .color(fit(detail.colorCd(), 50))
-                .age(fit(detail.age(), 50))
+                .breed(fit(detail.kindFullNm() != null ? detail.kindFullNm() : "미상" , 100))
+                .color(fit(detail.colorCd() != null ? detail.colorCd() : "정보 없음", 50))
+                .age(fit(detail.age() != null ? detail.age() : "정보 없음", 50))
                 .weight(weight)
                 .neutering("Y".equals(detail.neuterYn()))
                 .rescueInfo(rescueInfo)
-                .upKind(fit(detail.upKind(), 10))
-                .kindNm(fit(detail.kindNm(), 50))
+                .upKind(fit(detail.upKind() != null ? detail.upKind() : "미상", 10))
+                .kindNm(fit(detail.kindNm() != null ? detail.kindNm() : "미상", 50))
+                .state(detail.state())
                 .build();
         animalRepository.save(animal);
 
@@ -157,6 +220,40 @@ public class RescueAnimalServiceImpl implements RescueAnimalService {
                 .canine(vaccineStatus(healthChk, "홍역"))
                 .build();
         healthRepository.save(health);
+    }
+
+    private int deleteIfVoid(Set<String> fetchedNumbers){
+        int count = 0;
+        List<String> dbNumber = rescueInfoRepository.findByNoticeNumber();
+
+        for(String number : dbNumber){
+            if(fetchedNumbers.contains(number)){
+                continue;
+            }
+            try {
+                String photoUrl = transactionTemplate.execute(status -> deleteAnimal(number));
+                imageStorage.delete(photoUrl);
+                count++;
+            } catch (RuntimeException e) {
+                log.warn("공고번호 {} 삭제 실패: {}", number, e.getMessage());
+            }
+        }
+
+        return count;
+    }
+
+    private String deleteAnimal(String number) {
+        Animal animal = animalRepository.findByRescueNumber(number).orElse(null);
+        if (animal == null) {
+            rescueInfoRepository.deleteByNumber(number);
+            return null;
+        }
+        RescueInfo rescueInfo = animal.getRescueInfo();
+        String photoUrl = animal.getPhotourl();
+        healthRepository.deleteByAnimal(animal);
+        animalRepository.delete(animal);
+        rescueInfoRepository.delete(rescueInfo);
+        return photoUrl;
     }
 
     private static Float parseWeight(String weight) {
@@ -219,5 +316,19 @@ public class RescueAnimalServiceImpl implements RescueAnimalService {
             return value;
         }
         return value.substring(0, maxLength);
+    }
+
+    @Override
+    public List<AnimalBreedResponse> searchBreed() throws Exception{
+        List<Animal> animals = animalRepository.findAll();
+
+        List<AnimalBreedResponse> animalBreedResponses = new ArrayList<>();
+
+        for(Animal animal : animals){
+            AnimalBreedResponse animalBreedResponse = AnimalBreedResponse.from(animal);
+            animalBreedResponses.add(animalBreedResponse);
+        }
+
+        return animalBreedResponses;
     }
 }

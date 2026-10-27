@@ -1,5 +1,8 @@
 package kr.hs.dgsw.itdaserver.domain.animal.search.controller;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springdoc.core.annotations.ParameterObject;
 import kr.hs.dgsw.itdaserver.domain.animal.search.dto.request.SearchRequest;
 import kr.hs.dgsw.itdaserver.domain.animal.search.dto.response.AnimalDetailResponse;
 import kr.hs.dgsw.itdaserver.domain.animal.search.dto.response.SearchResponse;
@@ -12,6 +15,7 @@ import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+@Tag(name = "05. 검색 API", description = "유기동물 다중 필터 검색 및 상세 정보 조회 API")
 @Slf4j
 @RestController
 @RequestMapping("/api/v1/searches")
@@ -20,16 +24,18 @@ public class SearchController {
 
     private final SearchService searchService;
 
+    @Operation(summary = "유기동물 다중 조건 검색")
     @GetMapping("/animals")
     public ResponseEntity<Page<SearchResponse>> searchAnimals(
-            @ModelAttribute SearchRequest request,
-            @PageableDefault(size = 30, page = 0) Pageable pageable
+            @ParameterObject @ModelAttribute SearchRequest request,
+            @ParameterObject @PageableDefault(size = 30, page = 0) Pageable pageable
     ) {
         log.info("유기견 검색 요청: 페이지={}", pageable.getPageNumber());
         Page<SearchResponse> results = searchService.searchAnimals(request, pageable);
         return ResponseEntity.ok(results);
     }
 
+    @Operation(summary = "유기동물 상세 정보 조회")
     @GetMapping("/animals/{animalId}")
     public ResponseEntity<AnimalDetailResponse> getAnimalDetail(
             @PathVariable Long animalId

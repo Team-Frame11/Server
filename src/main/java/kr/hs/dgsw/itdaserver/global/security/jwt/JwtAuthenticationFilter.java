@@ -54,14 +54,18 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         }
         String token = authorizationHeader.substring(7);
         try {
-            jwtProvider.validateAccessToken(token);
-            Long userId = jwtProvider.getUserId(token);
-            var user = userRepository.findById(userId).orElseThrow(InvalidTokenException::new);
+            AccessTokenInfo tokenInfo = jwtProvider.parseAccessToken(token);
+            Long userId = tokenInfo.userId();
+            String role = tokenInfo.role();
+            if (role == null) {
+                role = userRepository.findById(userId).orElseThrow(InvalidTokenException::new)
+                        .getRole().name();
+            }
             UsernamePasswordAuthenticationToken authentication =
                     UsernamePasswordAuthenticationToken.authenticated(
                             userId,
                             null,
-                            List.of(new SimpleGrantedAuthority("ROLE_" + user.getRole().name()))
+                            List.of(new SimpleGrantedAuthority("ROLE_" + role))
                     );
             SecurityContext context = SecurityContextHolder.createEmptyContext();
             context.setAuthentication(authentication);

@@ -31,20 +31,24 @@ public class AnimalQueryRepository {
     private final JPAQueryFactory queryFactory;
 
     public Page<Animal> findMatchingAnimals(SearchRequest request, Pageable pageable) {
-        List<Animal> content = queryFactory
-                .selectFrom(animal)
-                .leftJoin(animal.rescueInfo, rescueInfo)
+        boolean needsRescueJoin = StringUtils.hasText(request.getOrgan())
+                || StringUtils.hasText(request.getLocation())
+                || StringUtils.hasText(request.getCenter());
+
+        JPAQuery<Animal> contentQuery = queryFactory.selectFrom(animal);
+        JPAQuery<Long> countQuery = queryFactory.select(animal.count()).from(animal);
+        if (needsRescueJoin) {
+            contentQuery.leftJoin(animal.rescueInfo, rescueInfo);
+            countQuery.leftJoin(animal.rescueInfo, rescueInfo);
+        }
+
+        List<Animal> content = contentQuery
                 .where(searchConditions(request))
                 .offset(pageable.getOffset())
                 .limit(pageable.getPageSize())
                 .orderBy(getOrderSpecifier(pageable))
                 .fetch();
-
-        JPAQuery<Long> countQuery = queryFactory
-                .select(animal.count())
-                .from(animal)
-                .leftJoin(animal.rescueInfo, rescueInfo)
-                .where(searchConditions(request));
+        countQuery.where(searchConditions(request));
 
         return PageableExecutionUtils.getPage(content, pageable, countQuery::fetchOne);
     }

@@ -6,6 +6,7 @@ import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
 import kr.hs.dgsw.itdaserver.domain.auth.exception.InvalidTokenException;
+import kr.hs.dgsw.itdaserver.domain.user.entity.UserRole;
 import kr.hs.dgsw.itdaserver.global.security.jwt.JwtProperties;
 import org.springframework.stereotype.Component;
 
@@ -29,12 +30,13 @@ public class JwtProvider {
         secretKey = Keys.hmacShaKeyFor(secretKeyBytes);
     }
 
-    public String createAccessToken(Long userId) {
+    public String createAccessToken(Long userId, UserRole role) {
         Instant now = Instant.now();
         Instant expiration = now.plus(accessTokenExpiration);
         return Jwts.builder()
                 .subject(userId.toString())
                 .claim("type", "access")
+                .claim("role", role.name())
                 .issuedAt(Date.from(now))
                 .expiration(Date.from(expiration))
                 .signWith(secretKey)
@@ -70,8 +72,20 @@ public class JwtProvider {
         }
     }
 
-    public Long getUserId(String token) {
+    public AccessTokenInfo parseAccessToken(String token) {
         Claims claims = parseToken(token);
+        if (!"access".equals(claims.get("type"))) {
+            throw new InvalidTokenException();
+        }
+        Object role = claims.get("role");
+        return new AccessTokenInfo(userIdFrom(claims), role instanceof String r ? r : null);
+    }
+
+    public Long getUserId(String token) {
+        return userIdFrom(parseToken(token));
+    }
+
+    private Long userIdFrom(Claims claims) {
         String subject = claims.getSubject();
         try {
             Long userId = Long.valueOf(subject);
