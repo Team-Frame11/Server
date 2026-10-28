@@ -4,7 +4,7 @@ services:
     restart: unless-stopped
     command: ["redis-server", "--appendonly", "yes"]
     ports:
-      - "127.0.0.1:6379:6379"
+      - "127.0.0.1:6380:6379"
     volumes:
       - itda-redis-data:/data
 
@@ -16,7 +16,7 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:-itda}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-itda-local}
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5433:5432"
     volumes:
       - itda-postgres-data:/var/lib/postgresql/data
     healthcheck:
@@ -45,20 +45,14 @@ services:
       MATCH_AI_SERVER_URL: ${MATCH_AI_SERVER_URL:-https://snowflake-reputably-dreamland.ngrok-free.dev}
       RESCUE_API_SERVICE_KEY: ${RESCUE_API_SERVICE_KEY:-}
       AI_SERVER_URL: ${AI_SERVER_URL:-https://snowflake-reputably-dreamland.ngrok-free.dev/api/v1/ai/breed/analyze}
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:?Set AWS_ACCESS_KEY_ID in the .env file}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:?Set AWS_SECRET_ACCESS_KEY in the .env file}
+      AWS_S3_BUCKET: ${AWS_S3_BUCKET:?Set AWS_S3_BUCKET in the .env file}
+      AWS_REGION: ${AWS_REGION:-ap-northeast-2}
     ports:
       - "127.0.0.1:9090:9090"
-
-  ngrok:
-    image: ngrok/ngrok:latest
-    restart: unless-stopped
-    depends_on:
-      - app
-    command: ["http", "app:9090", "--config", "/etc/ngrok/ngrok.yml", "--log", "stdout"]
-    ports:
-      - "127.0.0.1:4040:4040"
-    volumes:
-      - "${HOME}/Library/Application Support/ngrok/ngrok.yml:/etc/ngrok/ngrok.yml:ro"
 
 volumes:
   itda-postgres-data:
   itda-redis-data:
+
