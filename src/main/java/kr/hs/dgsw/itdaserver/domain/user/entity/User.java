@@ -43,4 +43,8 @@ public class User {
         this.birth = birth;
         this.gender = gender;
     }
+
+    public void changePassword(String encodedPassword) {
+        this.passwordHash = encodedPassword;
+    }
 }
