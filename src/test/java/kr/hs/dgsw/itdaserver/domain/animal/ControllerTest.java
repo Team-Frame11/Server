@@ -1,6 +1,6 @@
 package kr.hs.dgsw.itdaserver.domain.animal;
 
-import kr.hs.dgsw.itdaserver.domain.s3ImageStorage.ImageStorage;
+import kr.hs.dgsw.itdaserver.global.s3.ImageStorage;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
