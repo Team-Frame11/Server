@@ -1,5 +1,6 @@
 package kr.hs.dgsw.itdaserver.domain.auth.service;
 
+import kr.hs.dgsw.itdaserver.domain.auth.dto.request.ChangePasswordRequest;
 import kr.hs.dgsw.itdaserver.domain.auth.port.AuthService;
 import kr.hs.dgsw.itdaserver.domain.auth.repository.RedisRefreshTokenRepository;
 import kr.hs.dgsw.itdaserver.domain.auth.dto.response.MeResponse;
@@ -142,5 +143,28 @@ public class AuthServiceImpl implements AuthService {
         if (jti != null && !jti.isBlank()) {
             refreshTokenRepository.revoke(jti, userId);
         }
+    }
+
+    @Override
+    @Transactional
+    public String changePassword(Long userId, ChangePasswordRequest request) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(InvalidTokenException::new);
+
+        if (!passwordEncoder.matches(
+                request.currentPassword(), user.getPasswordHash())) {
+            throw new IllegalArgumentException("현재 비밀번호가 일치하지 않습니다.");
+        }
+
+        if (request.newPassword()
+                .getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 72) {
+            throw new IllegalArgumentException(
+                    "비밀번호는 UTF-8 기준 72바이트 이하여야 합니다.");
+        }
+
+        String encodedPassword = passwordEncoder.encode(request.newPassword());
+        user.changePassword(encodedPassword);
+
+        return "비밀번호가 변경되었습니다.";
     }
 }

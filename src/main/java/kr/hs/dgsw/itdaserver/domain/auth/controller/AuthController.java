@@ -1,10 +1,16 @@
 package kr.hs.dgsw.itdaserver.domain.auth.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.ExampleObject;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
+import kr.hs.dgsw.itdaserver.domain.auth.dto.request.ChangePasswordRequest;
 import kr.hs.dgsw.itdaserver.domain.auth.dto.request.LoginRequest;
 import kr.hs.dgsw.itdaserver.domain.auth.dto.request.SignupRequest;
 import kr.hs.dgsw.itdaserver.domain.auth.dto.response.MeResponse;
@@ -97,6 +103,31 @@ public class AuthController {
             Long userId
     ) {
         return authService.me(userId);
+    }
+
+    @Operation(summary = "비밀번호 변경", description = "로그인한 사용자의 현재 비밀번호를 확인한 후 새 비밀번호로 변경합니다. "
+            + "새 비밀번호는 8~72자이며 UTF-8 기준 72바이트 이하여야 합니다. "
+            + "비밀번호 재입력 값의 일치 검사는 프론트에서 처리합니다. 기존 발급 토큰은 이 API에서 폐기하지 않습니다.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "비밀번호 변경 완료",
+                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = MessageResponse.class),
+                            examples = @ExampleObject(value = "{\"message\":\"비밀번호가 변경되었습니다.\"}"))),
+            @ApiResponse(responseCode = "400", description = "현재 비밀번호 불일치 또는 요청 값 검증 실패",
+                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = MessageResponse.class),
+                            examples = {
+                                    @ExampleObject(name = "현재 비밀번호 불일치", value = "{\"message\":\"현재 비밀번호가 일치하지 않습니다.\"}"),
+                                    @ExampleObject(name = "요청 값 검증 실패", value = "{\"message\":\"요청 값을 확인해 주세요.\"}"),
+                                    @ExampleObject(name = "바이트 제한 초과", value = "{\"message\":\"비밀번호는 UTF-8 기준 72바이트 이하여야 합니다.\"}")
+                            })),
+            @ApiResponse(responseCode = "401", description = "로그인 인증 정보가 없거나 유효하지 않음",
+                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = MessageResponse.class)))
+    })
+    @PatchMapping("/auth/password")
+    public MessageResponse changePassword(
+            @AuthenticationPrincipal Long userId,
+            @RequestBody @Valid ChangePasswordRequest request
+    ) {
+        return new MessageResponse(authService.changePassword(userId, request));
     }
 
     @Operation(summary = "아이디 중복 확인")
