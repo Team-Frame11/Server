@@ -67,7 +67,7 @@ public class MatchService {
 
         Page<SearchResponse> animals = animalQueryRepository.findMatchingAnimals(searchRequest, pageable);
 
-        if (animals.isEmpty() && pageable.getPageNumber() == 0) {
+        if (animals.getTotalElements() == 0) {
             log.info("유저 ID {}의 정밀 매칭 결과 0건 -> 체급 기반 폴백 검색 실행", userId);
             return animalQueryRepository.findFallbackAnimals(searchRequest, pageable);
         }

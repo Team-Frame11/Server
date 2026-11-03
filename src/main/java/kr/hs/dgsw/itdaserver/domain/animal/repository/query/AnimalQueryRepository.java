@@ -20,7 +20,6 @@ import org.springframework.data.support.PageableExecutionUtils;
 import org.springframework.stereotype.Repository;
 import org.springframework.util.StringUtils;
 
-import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -133,9 +132,8 @@ public class AnimalQueryRepository {
     }
 
     private NumberExpression<Integer> ageYears() {
-        int currentYear = LocalDate.now().getYear();
-        NumberExpression<Integer> birthYear = animal.age.substring(0, 4).castToNum(Integer.class);
-        return Expressions.asNumber(currentYear).subtract(birthYear);
+        return Expressions.numberTemplate(Integer.class,
+                "cast(function('itda_animal_age', {0}) as integer)", animal.age);
     }
 
     private BooleanExpression ageBetween(Integer minAge, Integer maxAge) {
