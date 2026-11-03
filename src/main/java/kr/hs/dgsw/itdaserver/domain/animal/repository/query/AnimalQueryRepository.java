@@ -20,7 +20,7 @@ import org.springframework.data.support.PageableExecutionUtils;
 import org.springframework.stereotype.Repository;
 import org.springframework.util.StringUtils;
 
-import java.time.LocalDate; // 🌟 추가
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
