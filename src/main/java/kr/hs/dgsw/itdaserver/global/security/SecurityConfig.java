@@ -69,6 +69,8 @@ public class SecurityConfig {
                         "/auth/refresh",
                         "/auth/check-username",
                         "/auth/logout",
+                        "/auth/password/reset/request",
+                        "/auth/password/reset",
                         "/v3/api-docs/**",
                         "/swagger-ui/**",
                         "/swagger-ui.html",
