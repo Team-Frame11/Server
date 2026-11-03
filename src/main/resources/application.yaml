@@ -1,6 +1,7 @@
 server:
   port: 9090
   forward-headers-strategy: framework
+  shutdown: graceful
 
 spring:
   application:
@@ -23,6 +24,14 @@ spring:
     redis:
       host: ${REDIS_HOST:localhost}
       port: ${REDIS_PORT:6379}
+
+  task:
+    scheduling:
+      shutdown:
+        await-termination: true
+        await-termination-period: 30m
+  lifecycle:
+    timeout-per-shutdown-phase: 30s
 jwt:
   secret: ${JWT_SECRET}
   access-token-expiration: 15m
@@ -54,3 +63,9 @@ springdoc:
   swagger-ui:
     tags-sorter: alpha
     operations-sorter: alpha
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
