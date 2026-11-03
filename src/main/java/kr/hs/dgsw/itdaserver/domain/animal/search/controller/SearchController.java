@@ -15,6 +15,8 @@ import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @Tag(name = "05. 검색 API", description = "유기동물 다중 필터 검색 및 상세 정보 조회 API")
 @Slf4j
 @RestController
@@ -23,6 +25,12 @@ import org.springframework.web.bind.annotation.*;
 public class SearchController {
 
     private final SearchService searchService;
+
+    @Operation(summary = "강아지 품종 목록 조회")
+    @GetMapping("/animals/breeds")
+    public ResponseEntity<List<String>> getDogBreeds() {
+        return ResponseEntity.ok(searchService.getDogBreeds());
+    }
 
     @Operation(summary = "유기동물 다중 조건 검색")
     @GetMapping("/animals")

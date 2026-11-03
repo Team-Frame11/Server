@@ -16,6 +16,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+
 @Service
 @RequiredArgsConstructor
 public class SearchService {
@@ -23,6 +25,11 @@ public class SearchService {
     private final AnimalQueryRepository animalQueryRepository;
     private final AnimalRepository animalRepository;
     private final HealthRepository healthRepository;
+
+    @Transactional(readOnly = true)
+    public List<String> getDogBreeds() {
+        return animalQueryRepository.findDistinctDogBreeds();
+    }
 
     @Transactional(readOnly = true)
     public Page<SearchResponse> searchAnimals(SearchRequest request, Pageable pageable) {

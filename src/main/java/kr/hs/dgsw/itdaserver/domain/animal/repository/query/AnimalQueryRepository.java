@@ -7,6 +7,7 @@ import com.querydsl.core.types.Projections;
 import com.querydsl.core.types.dsl.BooleanExpression;
 import com.querydsl.core.types.dsl.Expressions;
 import com.querydsl.core.types.dsl.NumberExpression;
+import com.querydsl.core.types.dsl.StringExpression;
 import com.querydsl.jpa.impl.JPAQuery;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import kr.hs.dgsw.itdaserver.domain.animal.search.dto.request.SearchRequest;
@@ -31,6 +32,21 @@ import static kr.hs.dgsw.itdaserver.domain.animal.entity.QRescueInfo.rescueInfo;
 public class AnimalQueryRepository {
 
     private final JPAQueryFactory queryFactory;
+
+    public List<String> findDistinctDogBreeds() {
+        StringExpression breed = animal.kindNm.trim();
+
+        return queryFactory.select(breed)
+                .distinct()
+                .from(animal)
+                .where(
+                        animal.upKind.eq("개"),
+                        breed.isNotNull(),
+                        breed.ne("")
+                )
+                .orderBy(breed.asc())
+                .fetch();
+    }
 
     public Page<SearchResponse> findMatchingAnimals(SearchRequest request, Pageable pageable) {
         boolean needsRescueJoin = StringUtils.hasText(request.getOrgan())
