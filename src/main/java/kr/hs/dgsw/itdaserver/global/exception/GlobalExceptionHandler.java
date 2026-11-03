@@ -4,6 +4,7 @@ import kr.hs.dgsw.itdaserver.domain.auth.exception.DuplicateEmailException;
 import kr.hs.dgsw.itdaserver.domain.auth.exception.DuplicateUsernameException;
 import kr.hs.dgsw.itdaserver.domain.auth.exception.InvalidCredentialsException;
 import kr.hs.dgsw.itdaserver.domain.auth.exception.InvalidTokenException;
+import kr.hs.dgsw.itdaserver.domain.auth.exception.PasswordResetUnavailableException;
 import kr.hs.dgsw.itdaserver.domain.auth.dto.response.MessageResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -19,6 +20,12 @@ import org.springframework.web.bind.MissingServletRequestParameterException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+    @ExceptionHandler(PasswordResetUnavailableException.class)
+    public ResponseEntity<MessageResponse> handlePasswordResetUnavailable(PasswordResetUnavailableException exception) {
+        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+                .body(new MessageResponse(exception.getMessage()));
+    }
+
     @ExceptionHandler(NotFoundException.class)
     public ResponseEntity<MessageResponse> handleNotFound(NotFoundException exception) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new MessageResponse(exception.getMessage()));

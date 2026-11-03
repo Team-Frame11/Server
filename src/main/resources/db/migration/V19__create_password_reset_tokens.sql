@@ -1,0 +1,6 @@
+CREATE TABLE password_reset_tokens (
+    user_id BIGINT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    token_hash VARCHAR(64) NOT NULL UNIQUE,
+    expires_at TIMESTAMP WITH TIME ZONE NOT NULL,
+    consumed BOOLEAN NOT NULL DEFAULT FALSE
+);

@@ -37,7 +37,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             path = request.getRequestURI().substring(request.getContextPath().length());
         }
         return List.of("/auth/signup", "/auth/login", "/auth/refresh", "/auth/logout",
-                "/auth/check-username").contains(path);
+                "/auth/check-username", "/auth/password/reset/request", "/auth/password/reset").contains(path);
     }
 
     @Override
