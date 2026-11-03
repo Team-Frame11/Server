@@ -29,13 +29,20 @@ public class ImageStorage {
     private final S3Client s3Client;
     private final String bucket;
     private final String urlPrefix;
+    private final String s3UrlPrefix;
 
     public ImageStorage(S3Client s3Client,
                         @Value("${aws.s3.bucket}") String bucket,
-                        @Value("${aws.s3.region}") String region) {
+                        @Value("${aws.s3.region}") String region,
+                        @Value("${aws.s3.public-url:}") String publicUrl) {
         this.s3Client = s3Client;
         this.bucket = bucket;
-        this.urlPrefix = "https://" + bucket + ".s3." + region + ".amazonaws.com/";
+        this.s3UrlPrefix = "https://" + bucket + ".s3." + region + ".amazonaws.com/";
+        if (publicUrl.isBlank()) {
+            this.urlPrefix = s3UrlPrefix;
+        } else {
+            this.urlPrefix = publicUrl.endsWith("/") ? publicUrl : publicUrl + "/";
+        }
     }
 
     public String save(MultipartFile image) {
@@ -58,10 +65,17 @@ public class ImageStorage {
     }
 
     public void delete(String imageUrl) {
-        if (imageUrl == null || !imageUrl.startsWith(urlPrefix)) {
+        if (imageUrl == null) {
             return;
         }
-        String key = imageUrl.substring(urlPrefix.length());
+        String key;
+        if (imageUrl.startsWith(urlPrefix)) {
+            key = imageUrl.substring(urlPrefix.length());
+        } else if (imageUrl.startsWith(s3UrlPrefix)) {
+            key = imageUrl.substring(s3UrlPrefix.length());
+        } else {
+            return;
+        }
         s3Client.deleteObject(DeleteObjectRequest.builder().bucket(bucket).key(key).build());
     }
 
