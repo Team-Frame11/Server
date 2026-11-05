@@ -38,7 +38,7 @@ public class SearchService {
 
     @Transactional(readOnly = true)
     public AnimalDetailResponse getAnimalDetail(Long animalId) {
-        Animal animal = animalRepository.findById(animalId)
+        Animal animal = animalRepository.findWithRescueInfoById(animalId)
                 .orElseThrow(() -> new NotFoundException("해당 유기동물을 찾을 수 없습니다. ID: " + animalId));
 
         Health health = healthRepository.findByAnimal(animal).orElse(null);
