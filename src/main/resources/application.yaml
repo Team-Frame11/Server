@@ -58,6 +58,7 @@ aws:
   s3:
     bucket: ${AWS_S3_BUCKET}
     region: ${AWS_REGION:ap-northeast-2}
+    public-url: ${AWS_S3_PUBLIC_URL:}
 
 springdoc:
   swagger-ui:
