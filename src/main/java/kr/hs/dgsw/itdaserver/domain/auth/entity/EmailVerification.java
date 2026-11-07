@@ -14,6 +14,7 @@ public class EmailVerification {
     private String codeHash;
     @Column(length = 64)
     private String proofHash;
+    private Instant proofExpiresAt;
     @Column(nullable = false)
     private Instant expiresAt;
     @Column(nullable = false)
@@ -32,22 +33,27 @@ public class EmailVerification {
     public void issue(String codeHash, Instant expiresAt) {
         this.codeHash = codeHash;
         this.expiresAt = expiresAt;
-        this.proofHash = null;
         this.attempts = 0;
-        this.consumed = false;
+        // 공개 재발송 요청은 이미 확인된 가입 권한을 취소하지 않는다.
+        if (consumed || proofExpiresAt == null || !proofExpiresAt.isAfter(Instant.now())) {
+            this.proofHash = null;
+            this.proofExpiresAt = null;
+            this.consumed = false;
+        }
     }
 
     public boolean confirm(String hash, String proofHash, Instant now) {
-        if (consumed || this.proofHash != null || !expiresAt.isAfter(now) || attempts >= 5) return false;
+        if (consumed || (this.proofHash != null && proofExpiresAt.isAfter(now))
+                || !expiresAt.isAfter(now) || attempts >= 5) return false;
         attempts++;
         if (!codeHash.equals(hash)) return false;
         this.proofHash = proofHash;
-        this.expiresAt = now.plusSeconds(600);
+        this.proofExpiresAt = now.plusSeconds(600);
         return true;
     }
 
     public boolean consume(String hash, Instant now) {
-        if (consumed || proofHash == null || !proofHash.equals(hash) || !expiresAt.isAfter(now)) return false;
+        if (consumed || proofHash == null || !proofHash.equals(hash) || proofExpiresAt == null || !proofExpiresAt.isAfter(now)) return false;
         consumed = true;
         return true;
     }
