@@ -58,6 +58,19 @@ public class GmailApiMailSender {
     }
 
     public boolean sendPasswordReset(String recipient, String token) {
+        return send(recipient, "[ITDA] 비밀번호 재설정", "비밀번호 재설정 화면에 아래 토큰을 입력해 주세요.\n\n" + token
+                + "\n\n이 토큰은 발급 후 15분 동안 한 번만 사용할 수 있습니다."
+                + "\n본인이 요청하지 않았다면 이 메일을 무시해 주세요."
+                + "\n토큰을 다른 사람에게 알려주지 마세요.");
+    }
+
+    public boolean sendEmailVerification(String recipient, String code) {
+        return send(recipient, "[ITDA] 회원가입 이메일 인증", "회원가입 화면에 아래 인증 코드를 입력해 주세요.\n\n" + code
+                + "\n\n인증 코드는 10분 동안 유효하며 대소문자를 구분합니다."
+                + "\n본인이 요청하지 않았다면 이 메일을 무시해 주세요.");
+    }
+
+    private boolean send(String recipient, String subject, String body) {
         if (!isConfigured()) {
             return false;
         }
@@ -65,11 +78,8 @@ public class GmailApiMailSender {
             MimeMessage message = new MimeMessage(Session.getInstance(new Properties()));
             message.setFrom(new InternetAddress(properties.sender(), true));
             message.setRecipients(MimeMessage.RecipientType.TO, InternetAddress.parse(recipient, true));
-            message.setSubject("[ITDA] 비밀번호 재설정", StandardCharsets.UTF_8.name());
-            message.setText("비밀번호 재설정 화면에 아래 토큰을 입력해 주세요.\n\n" + token
-                    + "\n\n이 토큰은 발급 후 15분 동안 한 번만 사용할 수 있습니다."
-                    + "\n본인이 요청하지 않았다면 이 메일을 무시해 주세요."
-                    + "\n토큰을 다른 사람에게 알려주지 마세요.", StandardCharsets.UTF_8.name());
+            message.setSubject(subject, StandardCharsets.UTF_8.name());
+            message.setText(body, StandardCharsets.UTF_8.name());
             message.saveChanges();
             ByteArrayOutputStream output = new ByteArrayOutputStream();
             message.writeTo(output);
