@@ -21,6 +21,7 @@ import java.util.UUID;
 
 @Service
 public class AuthServiceImpl implements AuthService {
+    private final EmailVerificationService emailVerificationService;
     private final UserRepository userRepository;
 
     private final PasswordEncoder passwordEncoder;
@@ -33,8 +34,10 @@ public class AuthServiceImpl implements AuthService {
             UserRepository userRepository,
             PasswordEncoder passwordEncoder,
             JwtProvider jwtProvider,
-            RedisRefreshTokenRepository refreshTokenRepository
+            RedisRefreshTokenRepository refreshTokenRepository,
+            EmailVerificationService emailVerificationService
     ) {
+        this.emailVerificationService = emailVerificationService;
         this.refreshTokenRepository = refreshTokenRepository;
         this.jwtProvider = jwtProvider;
         this.userRepository = userRepository;
@@ -42,6 +45,7 @@ public class AuthServiceImpl implements AuthService {
     }
 
     @Override
+    @Transactional
     public String signup(SignupRequest request) {
         if (request.password().getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 72) {
             throw new IllegalArgumentException("비밀번호는 UTF-8 기준 72바이트 이하여야 합니다.");
@@ -52,6 +56,7 @@ public class AuthServiceImpl implements AuthService {
         if (userRepository.existsByUsername(request.username())) {
             throw new DuplicateUsernameException();
         }
+        emailVerificationService.consume(request.email(), request.emailVerificationToken());
         String passwordHash = passwordEncoder.encode(request.password());
         User user = new User(request.email(), passwordHash, request.username(), request.name(), request.birth(), request.gender());
         userRepository.save(user);

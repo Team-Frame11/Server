@@ -47,7 +47,7 @@ public class AuthController {
         this.refreshCookieProperties = refreshCookieProperties;
     }
 
-    @Operation(summary = "회원가입")
+    @Operation(summary = "회원가입", description = "이메일 코드 확인 API에서 받은 emailVerificationToken이 필요합니다. 인증한 이메일과 일치해야 하며 10분 동안 한 번만 사용할 수 있습니다.")
     @PostMapping("/auth/signup")
     public MessageResponse signup(
             @RequestBody

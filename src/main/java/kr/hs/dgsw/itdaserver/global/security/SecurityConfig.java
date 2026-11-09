@@ -67,7 +67,7 @@ public class SecurityConfig {
                         "/auth/signup",
                         "/auth/login",
                         "/auth/refresh",
-                        "/auth/check-username",
+                        "/auth/email/verification/request", "/auth/email/verification/confirm", "/auth/check-username",
                         "/auth/logout",
                         "/auth/password/reset/request",
                         "/auth/password/reset",
