@@ -74,7 +74,13 @@ public class SecurityConfig {
                         "/v3/api-docs/**",
                         "/swagger-ui/**",
                         "/swagger-ui.html",
-                        "/actuator/**"
+                        "/actuator/**",
+                        "/posts/",
+                        "/posts",
+                        "/posts/{id}",
+                        "/api/v1/animals/",
+                        "/api/v1/animals",
+                        "/api/v1/animals/{animalId}"
                 ).permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/rescue/breed/callback").hasRole("ADMIN")
                 .requestMatchers("/api/rescue/crawl", "/api/rescue/breed/change").hasRole("ADMIN")
