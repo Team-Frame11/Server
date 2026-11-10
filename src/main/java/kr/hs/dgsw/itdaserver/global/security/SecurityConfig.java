@@ -77,6 +77,8 @@ public class SecurityConfig {
                         "/actuator/health",
                         "/posts/",
                         "/posts",
+                        "/actuator/health",
+                        "/actuator/prometheus",
                         "/posts/{id}",
                         "/api/v1/animals/",
                         "/api/v1/animals",
