@@ -30,6 +30,10 @@ public class User {
 
     private String gender;
 
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    @Column(name = "is_check", nullable = false)
+    private boolean isCheck = false;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     private UserRole role = UserRole.USER;
@@ -45,6 +49,15 @@ public class User {
         this.name = name;
         this.birth = birth;
         this.gender = gender;
+    }
+
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    public boolean isCheck() {
+        return isCheck;
+    }
+
+    public void completeSurvey() {
+        this.isCheck = true;
     }
 
     public void changeProfileImage(String url) {
