@@ -23,9 +23,16 @@ public class User {
 
     private String name;
 
+    @Column(length = 2048)
+    private String profileImageUrl;
+
     private LocalDate birth;
 
     private String gender;
+
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    @Column(name = "is_check", nullable = false)
+    private boolean isCheck = false;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
@@ -40,6 +47,26 @@ public class User {
         this.passwordHash = passwordHash;
         this.username = username;
         this.name = name;
+        this.birth = birth;
+        this.gender = gender;
+    }
+
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    public boolean isCheck() {
+        return isCheck;
+    }
+
+    public void completeSurvey() {
+        this.isCheck = true;
+    }
+
+    public void changeProfileImage(String url) {
+        this.profileImageUrl = url;
+    }
+
+    public void updateProfile(String name, String username, LocalDate birth, String gender) {
+        this.name = name;
+        this.username = username;
         this.birth = birth;
         this.gender = gender;
     }

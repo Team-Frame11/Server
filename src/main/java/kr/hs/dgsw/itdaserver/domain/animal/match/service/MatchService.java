@@ -33,6 +33,8 @@ public class MatchService {
     public void saveMatchData(Long userId, MatchRequest request) {
         SearchRangeValidator.validate(request.getMinAge(), request.getMaxAge(),
                 request.getMinWeight(), request.getMaxWeight());
+        User user = userRepository.findForUpdate(userId)
+                .orElseThrow(() -> new NotFoundException("유저를 찾을 수 없습니다. ID: " + userId));
         Optional<Match> existingMatch = matchRepository.findByUserId(userId);
 
         if (existingMatch.isPresent()) {
@@ -46,8 +48,6 @@ public class MatchService {
                     request.getMaxWeight()
             );
         } else {
-            User user = userRepository.findById(userId)
-                    .orElseThrow(() -> new NotFoundException("유저를 찾을 수 없습니다. ID: " + userId));
             Match newMatch = Match.builder()
                     .user(user)
                     .breed(request.getBreed())
@@ -59,6 +59,8 @@ public class MatchService {
                     .build();
             matchRepository.save(newMatch);
         }
+        // 추천 결과와 검사 완료 상태는 같은 트랜잭션에서 함께 저장한다.
+        user.completeSurvey();
     }
 
     @Transactional(readOnly = true)

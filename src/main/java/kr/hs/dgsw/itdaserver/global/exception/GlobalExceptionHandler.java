@@ -20,6 +20,16 @@ import org.springframework.web.bind.MissingServletRequestParameterException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+    @ExceptionHandler(org.springframework.web.multipart.support.MissingServletRequestPartException.class)
+    public ResponseEntity<MessageResponse> handleMissingPart(Exception exception) {
+        return ResponseEntity.badRequest().body(new MessageResponse("필수 파일 또는 요청 항목이 없습니다."));
+    }
+
+    @ExceptionHandler(org.springframework.web.multipart.MaxUploadSizeExceededException.class)
+    public ResponseEntity<MessageResponse> handleLargeUpload(Exception exception) {
+        return ResponseEntity.status(413).body(new MessageResponse("업로드 가능한 파일 크기를 초과했습니다."));
+    }
+
     @ExceptionHandler(PasswordResetUnavailableException.class)
     public ResponseEntity<MessageResponse> handlePasswordResetUnavailable(PasswordResetUnavailableException exception) {
         return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
