@@ -111,7 +111,7 @@ public class AnimalQueryRepository {
                 organContains(request.getOrgan()),
                 breedContains(request.getBreed()),
                 centerContains(request.getCenter()),
-                genderEq(request.getGender()),
+                genderCondition(request.getGender()),
                 ageBetween(request.getMinAge(), request.getMaxAge()),
                 weightBetween(request.getMinWeight(), request.getMaxWeight())
         };
@@ -137,11 +137,12 @@ public class AnimalQueryRepository {
         return animal.kindNm.contains(breed.trim());
     }
 
-    private BooleanExpression genderEq(String gender) {
+    private BooleanExpression genderCondition(String gender) {
         if (!StringUtils.hasText(gender)) return null;
         String normalized = gender.trim().toUpperCase(Locale.ROOT);
         return switch (normalized) {
             case "ANY" -> null;
+            case "중성화" -> animal.neutering.isTrue();
             case "F", "암컷" -> animal.gender.in("F", "암컷");
             case "M", "수컷" -> animal.gender.in("M", "수컷");
             case "Q", "미상" -> animal.gender.in("Q", "미상");
