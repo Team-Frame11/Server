@@ -6,6 +6,7 @@ import kr.hs.dgsw.itdaserver.domain.animal.match.repository.MatchRepository;
 import kr.hs.dgsw.itdaserver.domain.animal.repository.query.AnimalQueryRepository;
 import kr.hs.dgsw.itdaserver.domain.animal.search.dto.request.SearchRequest;
 import kr.hs.dgsw.itdaserver.domain.animal.search.dto.response.SearchResponse;
+import kr.hs.dgsw.itdaserver.domain.animal.search.validation.SearchRangeValidator;
 import kr.hs.dgsw.itdaserver.domain.user.entity.User;
 import kr.hs.dgsw.itdaserver.domain.user.repository.UserRepository;
 import kr.hs.dgsw.itdaserver.global.exception.NotFoundException;
@@ -15,6 +16,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
 
 import java.util.Optional;
 
@@ -29,9 +31,8 @@ public class MatchService {
 
     @Transactional
     public void saveMatchData(Long userId, MatchRequest request) {
-        User user = userRepository.findById(userId)
-                .orElseThrow(() -> new NotFoundException("유저를 찾을 수 없습니다. ID: " + userId));
-
+        SearchRangeValidator.validate(request.getMinAge(), request.getMaxAge(),
+                request.getMinWeight(), request.getMaxWeight());
         Optional<Match> existingMatch = matchRepository.findByUserId(userId);
 
         if (existingMatch.isPresent()) {
@@ -45,6 +46,8 @@ public class MatchService {
                     request.getMaxWeight()
             );
         } else {
+            User user = userRepository.findById(userId)
+                    .orElseThrow(() -> new NotFoundException("유저를 찾을 수 없습니다. ID: " + userId));
             Match newMatch = Match.builder()
                     .user(user)
                     .breed(request.getBreed())
@@ -67,7 +70,7 @@ public class MatchService {
 
         Page<SearchResponse> animals = animalQueryRepository.findMatchingAnimals(searchRequest, pageable);
 
-        if (animals.getTotalElements() == 0) {
+        if (animals.getTotalElements() == 0 && StringUtils.hasText(searchRequest.getBreed())) {
             log.info("유저 ID {}의 정밀 매칭 결과 0건 -> 체급 기반 폴백 검색 실행", userId);
             return animalQueryRepository.findFallbackAnimals(searchRequest, pageable);
         }

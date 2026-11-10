@@ -35,7 +35,7 @@ public class AnimalDetailResponse {
     public static AnimalDetailResponse of(Animal animal, Health health, RescueInfo rescue) {
         return AnimalDetailResponse.builder()
                 .animalId(animal.getId())
-                .status(null)
+                .status(animal.getState())
                 .type(animal.getUpKind())
                 .breed(animal.getBreed())
                 .photoUrl(animal.getPhotourl())
