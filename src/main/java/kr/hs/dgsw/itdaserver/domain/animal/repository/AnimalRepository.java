@@ -37,7 +37,7 @@ public interface AnimalRepository extends JpaRepository<Animal, Long> {
     @Query("select r.breed from Animal r")
     List<String> findBreed();
 
-    @Query("select new kr.hs.dgsw.itdaserver.domain.animal.crawl.dto.response.AnimalBreedResponse(r.number, a.breed) "
+    @Query("select distinct new kr.hs.dgsw.itdaserver.domain.animal.crawl.dto.response.AnimalBreedResponse(a.kindNm) "
             + "from Animal a join a.rescueInfo r")
     List<AnimalBreedResponse> findBreedResponses();
 }
