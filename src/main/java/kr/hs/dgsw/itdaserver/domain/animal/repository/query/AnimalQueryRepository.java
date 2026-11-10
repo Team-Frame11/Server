@@ -12,6 +12,7 @@ import com.querydsl.jpa.impl.JPAQuery;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import kr.hs.dgsw.itdaserver.domain.animal.search.dto.request.SearchRequest;
 import kr.hs.dgsw.itdaserver.domain.animal.search.dto.response.SearchResponse;
+import kr.hs.dgsw.itdaserver.domain.animal.search.validation.SearchRangeValidator;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -22,6 +23,7 @@ import org.springframework.util.StringUtils;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 import static kr.hs.dgsw.itdaserver.domain.animal.entity.QAnimal.animal;
 import static kr.hs.dgsw.itdaserver.domain.animal.entity.QRescueInfo.rescueInfo;
@@ -48,8 +50,11 @@ public class AnimalQueryRepository {
     }
 
     public Page<SearchResponse> findMatchingAnimals(SearchRequest request, Pageable pageable) {
+        SearchRangeValidator.validate(request.getMinAge(), request.getMaxAge(),
+                request.getMinWeight(), request.getMaxWeight());
         boolean needsRescueJoin = StringUtils.hasText(request.getOrgan())
                 || StringUtils.hasText(request.getCenter());
+        Predicate[] conditions = searchConditions(request);
 
         JPAQuery<SearchResponse> contentQuery = queryFactory
                 .select(Projections.constructor(SearchResponse.class,
@@ -62,23 +67,27 @@ public class AnimalQueryRepository {
                 ))
                 .from(animal);
 
-        JPAQuery<Long> countQuery = queryFactory.select(animal.count()).from(animal);
-
         if (needsRescueJoin) {
             contentQuery.leftJoin(animal.rescueInfo, rescueInfo);
-            countQuery.leftJoin(animal.rescueInfo, rescueInfo);
+        }
+
+        if (pageable.isPaged()) {
+            contentQuery.offset(pageable.getOffset()).limit(pageable.getPageSize());
         }
 
         List<SearchResponse> content = contentQuery
-                .where(searchConditions(request))
-                .offset(pageable.getOffset())
-                .limit(pageable.getPageSize())
+                .where(conditions)
                 .orderBy(getOrderSpecifier(pageable))
                 .fetch();
 
-        countQuery.where(searchConditions(request));
-
-        return PageableExecutionUtils.getPage(content, pageable, countQuery::fetchOne);
+        return PageableExecutionUtils.getPage(content, pageable, () -> {
+            JPAQuery<Long> countQuery = queryFactory.select(animal.count()).from(animal);
+            if (needsRescueJoin) {
+                countQuery.leftJoin(animal.rescueInfo, rescueInfo);
+            }
+            Long total = countQuery.where(conditions).fetchOne();
+            return total == null ? 0L : total;
+        });
     }
 
     public Page<SearchResponse> findFallbackAnimals(SearchRequest request, Pageable pageable) {
@@ -89,6 +98,8 @@ public class AnimalQueryRepository {
                 .maxAge(request.getMaxAge())
                 .minWeight(request.getMinWeight())
                 .maxWeight(request.getMaxWeight())
+                .center(request.getCenter())
+                .state(request.getState())
                 .build();
 
         return findMatchingAnimals(fallbackRequest, pageable);
@@ -100,7 +111,7 @@ public class AnimalQueryRepository {
                 organContains(request.getOrgan()),
                 breedContains(request.getBreed()),
                 centerContains(request.getCenter()),
-                genderEq(request.getGender()),
+                genderCondition(request.getGender()),
                 ageBetween(request.getMinAge(), request.getMaxAge()),
                 weightBetween(request.getMinWeight(), request.getMaxWeight())
         };
@@ -108,27 +119,35 @@ public class AnimalQueryRepository {
 
     private BooleanExpression stateContains(String state) {
         if (!StringUtils.hasText(state)) return null;
-        return animal.state.contains(state);
+        return animal.state.contains(state.trim());
     }
 
     private BooleanExpression centerContains(String center) {
         if (!StringUtils.hasText(center)) return null;
-        return rescueInfo.center.contains(center);
+        return rescueInfo.center.contains(center.trim());
     }
 
     private BooleanExpression organContains(String organ) {
         if (!StringUtils.hasText(organ)) return null;
-        return rescueInfo.organ.contains(organ);
+        return rescueInfo.organ.contains(organ.trim());
     }
 
     private BooleanExpression breedContains(String breed) {
         if (!StringUtils.hasText(breed)) return null;
-        return animal.kindNm.contains(breed);
+        return animal.kindNm.contains(breed.trim());
     }
 
-    private BooleanExpression genderEq(String gender) {
-        if (!StringUtils.hasText(gender) || "ANY".equalsIgnoreCase(gender)) return null;
-        return animal.gender.eq(gender);
+    private BooleanExpression genderCondition(String gender) {
+        if (!StringUtils.hasText(gender)) return null;
+        String normalized = gender.trim().toUpperCase(Locale.ROOT);
+        return switch (normalized) {
+            case "ANY" -> null;
+            case "중성화" -> animal.neutering.isTrue();
+            case "F", "암컷" -> animal.gender.in("F", "암컷");
+            case "M", "수컷" -> animal.gender.in("M", "수컷");
+            case "Q", "미상" -> animal.gender.in("Q", "미상");
+            default -> animal.gender.eq(gender.trim());
+        };
     }
 
     private NumberExpression<Integer> ageYears() {
@@ -152,6 +171,7 @@ public class AnimalQueryRepository {
 
     private OrderSpecifier<?>[] getOrderSpecifier(Pageable pageable) {
         List<OrderSpecifier<?>> orders = new ArrayList<>();
+        boolean orderedById = false;
 
         if (pageable.getSort().isEmpty()) {
             return new OrderSpecifier[]{new OrderSpecifier<>(Order.DESC, animal.id)};
@@ -173,8 +193,12 @@ public class AnimalQueryRepository {
                 case "createdAt":
                 default:
                     orders.add(new OrderSpecifier<>(direction, animal.id).nullsLast());
+                    orderedById = true;
                     break;
             }
+        }
+        if (!orderedById) {
+            orders.add(animal.id.desc());
         }
         return orders.toArray(new OrderSpecifier[0]);
     }
