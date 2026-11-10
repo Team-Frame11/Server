@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @Tag(name = "07. 유기동물 게시판 API", description = "보호 중인 유기동물 목록 및 상세 조회 API")
 @RestController
-@RequestMapping("/api/v1/animals")
+@RequestMapping("/api/animals")
 @RequiredArgsConstructor
 public class AnimalBoardController {
 

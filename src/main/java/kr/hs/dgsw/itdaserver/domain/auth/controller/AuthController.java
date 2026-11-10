@@ -48,7 +48,7 @@ public class AuthController {
     }
 
     @Operation(summary = "회원가입", description = "이메일 코드 확인 API에서 받은 emailVerificationToken이 필요합니다. 인증한 이메일과 일치해야 하며 10분 동안 한 번만 사용할 수 있습니다.")
-    @PostMapping("/auth/signup")
+    @PostMapping("/api/auth/signup")
     public MessageResponse signup(
             @RequestBody
             @Valid
@@ -58,7 +58,7 @@ public class AuthController {
     }
 
     @Operation(summary = "로그인")
-    @PostMapping("/auth/login")
+    @PostMapping("/api/auth/login")
     public ResponseEntity<TokenResponse> login(
             @RequestBody
             @Valid
@@ -68,7 +68,7 @@ public class AuthController {
     }
 
     @Operation(summary = "토큰 재발급")
-    @PostMapping("/auth/refresh")
+    @PostMapping("/api/auth/refresh")
     public ResponseEntity<TokenResponse> refresh(
             @CookieValue(value = REFRESH_TOKEN_COOKIE, required = false)
             String refreshToken
@@ -87,7 +87,7 @@ public class AuthController {
                 .httpOnly(true)
                 .secure(refreshCookieProperties.secure())
                 .sameSite(refreshCookieProperties.sameSite())
-                .path("/auth")
+                .path("/api/auth")
                 .maxAge(jwtProperties.refreshTokenExpiration())
                 .build();
 
@@ -97,7 +97,7 @@ public class AuthController {
     }
 
     @Operation(summary = "내 정보 조회")
-    @GetMapping("/auth/me")
+    @GetMapping("/api/auth/me")
     public MeResponse me(
             @AuthenticationPrincipal
             Long userId
@@ -122,7 +122,7 @@ public class AuthController {
             @ApiResponse(responseCode = "401", description = "로그인 인증 정보가 없거나 유효하지 않음",
                     content = @Content(mediaType = "application/json", schema = @Schema(implementation = MessageResponse.class)))
     })
-    @PatchMapping("/auth/password")
+    @PatchMapping("/api/auth/password")
     public MessageResponse changePassword(
             @AuthenticationPrincipal Long userId,
             @RequestBody @Valid ChangePasswordRequest request
@@ -131,7 +131,7 @@ public class AuthController {
     }
 
     @Operation(summary = "아이디 중복 확인")
-    @GetMapping("/auth/check-username")
+    @GetMapping("/api/auth/check-username")
     public UsernameAvailabilityResponse checkUsername(
             @RequestParam
             @NotBlank @Size(max = 255)
@@ -148,7 +148,7 @@ public class AuthController {
     }
 
     @Operation(summary = "로그아웃")
-    @PostMapping("/auth/logout")
+    @PostMapping("/api/auth/logout")
     public ResponseEntity<MessageResponse> logout(
             @CookieValue(value = REFRESH_TOKEN_COOKIE, required = false) String refreshToken
     ) {
@@ -160,7 +160,7 @@ public class AuthController {
                 .httpOnly(true)
                 .secure(refreshCookieProperties.secure())
                 .sameSite(refreshCookieProperties.sameSite())
-                .path("/auth")
+                .path("/api/auth")
                 .maxAge(0)
                 .build();
         return ResponseEntity.ok()

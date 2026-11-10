@@ -20,7 +20,7 @@ import java.util.List;
 @Tag(name = "05. 검색 API", description = "유기동물 다중 필터 검색 및 상세 정보 조회 API")
 @Slf4j
 @RestController
-@RequestMapping("/api/v1/searches")
+@RequestMapping("/api/searches")
 @RequiredArgsConstructor
 public class SearchController {
 

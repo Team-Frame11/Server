@@ -21,7 +21,7 @@ import org.springframework.web.bind.annotation.*;
 @Tag(name = "01. 인증 API")
 @SecurityRequirements
 @RestController
-@RequestMapping("/auth/email/verification")
+@RequestMapping("/api/auth/email/verification")
 public class EmailVerificationController {
     private final EmailVerificationService service;
     public EmailVerificationController(EmailVerificationService service) { this.service = service; }

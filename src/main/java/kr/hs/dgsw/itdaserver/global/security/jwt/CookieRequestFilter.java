@@ -18,7 +18,7 @@ public class CookieRequestFilter extends OncePerRequestFilter {
         if (path.isEmpty()) {
             path = request.getRequestURI().substring(request.getContextPath().length());
         }
-        if ( Set.of("/auth/refresh", "/auth/logout").contains(path) && !"POST".equals(request.getMethod())
+        if ( Set.of("/api/auth/refresh", "/api/auth/logout").contains(path) && !"POST".equals(request.getMethod())
 //                && !"XMLHttpRequest".equals(request.getHeader("X-Requested-With"))
         ) {
             response.setStatus(403);

@@ -23,7 +23,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @Tag(name = "01. 인증 API")
 @RestController
-@RequestMapping("/auth/password/reset")
+@RequestMapping("/api/auth/password/reset")
 @SecurityRequirements
 public class PasswordResetController {
     private final PasswordResetService passwordResetService;

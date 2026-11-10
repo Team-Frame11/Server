@@ -64,15 +64,15 @@ public class SecurityConfig {
         http.authorizeHttpRequests(auth -> auth
                 .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                 .requestMatchers(
-                        "/auth/signup",
-                        "/auth/login",
-                        "/auth/refresh",
-                        "/auth/email/verification/request",
-                        "/auth/email/verification/confirm",
-                        "/auth/check-username",
-                        "/auth/logout",
-                        "/auth/password/reset/request",
-                        "/auth/password/reset",
+                        "/api/auth/signup",
+                        "/api/auth/login",
+                        "/api/auth/refresh",
+                        "/api/auth/email/verification/request",
+                        "/api/auth/email/verification/confirm",
+                        "/api/auth/check-username",
+                        "/api/auth/logout",
+                        "/api/auth/password/reset/request",
+                        "/api/auth/password/reset",
                         "/v3/api-docs/**",
                         "/swagger-ui/**",
                         "/swagger-ui.html",
@@ -80,16 +80,16 @@ public class SecurityConfig {
                         "/actuator/prometheus"
                 ).permitAll()
                 .requestMatchers(HttpMethod.GET,
-                        "/posts",
-                        "/posts/{id}",
-                        "/api/v1/animals",
-                        "/api/v1/animals/{animalId}",
-                        "/api/v1/searches/**",
+                        "/api/posts",
+                        "/api/posts/{id}",
+                        "/api/animals",
+                        "/api/animals/{animalId}",
+                        "/api/searches/**",
                         "/api/rescue/get/breed"
                 ).permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/rescue/breed/callback").hasRole("ADMIN")
                 .requestMatchers("/api/rescue/crawl", "/api/rescue/breed/change").hasRole("ADMIN")
-                .requestMatchers("/admin/**").hasRole("ADMIN")
+                .requestMatchers("/api/admin/**").hasRole("ADMIN")
                 .anyRequest().authenticated()
         );
         http.addFilterBefore(

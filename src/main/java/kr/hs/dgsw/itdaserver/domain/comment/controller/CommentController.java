@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.*;
 @Tag(name = "03. 댓글 API", description = "게시글에 달리는 댓글 조회 및 작성 API")
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/posts")
+@RequestMapping("/api/posts")
 public class CommentController {
 
     private final CommentService commentService;

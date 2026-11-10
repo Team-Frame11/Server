@@ -20,7 +20,7 @@ import org.springframework.web.bind.annotation.*;
 @Tag(name = "04. 매칭 API", description = "AI 인터뷰 추천 조건 저장 및 맞춤 유기동물 조회 API")
 @Slf4j
 @RestController
-@RequestMapping("/api/v1/matches")
+@RequestMapping("/api/matches")
 @RequiredArgsConstructor
 public class MatchController {
 
