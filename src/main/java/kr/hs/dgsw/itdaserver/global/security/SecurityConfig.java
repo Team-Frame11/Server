@@ -67,7 +67,9 @@ public class SecurityConfig {
                         "/auth/signup",
                         "/auth/login",
                         "/auth/refresh",
-                        "/auth/email/verification/request", "/auth/email/verification/confirm", "/auth/check-username",
+                        "/auth/email/verification/request",
+                        "/auth/email/verification/confirm",
+                        "/auth/check-username",
                         "/auth/logout",
                         "/auth/password/reset/request",
                         "/auth/password/reset",
@@ -75,14 +77,15 @@ public class SecurityConfig {
                         "/swagger-ui/**",
                         "/swagger-ui.html",
                         "/actuator/health",
-                        "/posts/",
+                        "/actuator/prometheus"
+                ).permitAll()
+                .requestMatchers(HttpMethod.GET,
                         "/posts",
-                        "/actuator/health",
-                        "/actuator/prometheus",
                         "/posts/{id}",
-                        "/api/v1/animals/",
                         "/api/v1/animals",
-                        "/api/v1/animals/{animalId}"
+                        "/api/v1/animals/{animalId}",
+                        "/api/v1/searches/**",
+                        "/api/rescue/get/breed"
                 ).permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/rescue/breed/callback").hasRole("ADMIN")
                 .requestMatchers("/api/rescue/crawl", "/api/rescue/breed/change").hasRole("ADMIN")
