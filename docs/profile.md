@@ -5,7 +5,7 @@
 
 ## 조회
 
-`GET /users/me`
+`GET /api/users/me`
 
 성공 200:
 
@@ -23,7 +23,7 @@
 
 ## 기본 정보 변경
 
-`PATCH /users/me`, `Content-Type: application/json`
+`PATCH /api/users/me`, `Content-Type: application/json`
 
 ```json
 {
@@ -71,7 +71,7 @@
 
 ### 사진 변경
 
-`PUT /users/me/image`, `multipart/form-data`
+`PUT /api/users/me/image`, `multipart/form-data`
 
 - 파일 필드명: `image`
 - 허용 형식: JPG/JPEG(`image/jpeg`), PNG(`image/png`), WEBP(`image/webp`)
@@ -85,7 +85,7 @@
 ```javascript
 const form = new FormData();
 form.append('image', file);
-const response = await fetch(`${API_BASE_URL}/users/me/image`, {
+const response = await fetch(`${API_BASE_URL}/api/users/me/image`, {
   method: 'PUT',
   headers: { Authorization: `Bearer ${accessToken}` },
   body: form,
@@ -98,7 +98,7 @@ const response = await fetch(`${API_BASE_URL}/users/me/image`, {
 
 ### 사진 삭제
 
-`DELETE /users/me/image`
+`DELETE /api/users/me/image`
 
 성공 200으로 `profileImageUrl: null`인 전체 프로필을 반환한다. 이미 사진이 없어도 성공한다.
 

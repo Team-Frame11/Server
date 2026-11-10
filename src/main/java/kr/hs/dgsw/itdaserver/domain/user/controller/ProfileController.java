@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.*;
 
 @Tag(name = "02. 내 프로필 API")
 @RestController
-@RequestMapping("/users/me")
+@RequestMapping("/api/users/me")
 public class ProfileController {
     private final ProfileService profiles;
     public ProfileController(ProfileService profiles) { this.profiles = profiles; }
