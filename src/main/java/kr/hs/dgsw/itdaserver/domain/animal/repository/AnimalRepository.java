@@ -1,6 +1,7 @@
 package kr.hs.dgsw.itdaserver.domain.animal.repository;
 
 
+import kr.hs.dgsw.itdaserver.domain.animal.crawl.dto.response.AnimalBreedResponse;
 import kr.hs.dgsw.itdaserver.domain.animal.entity.Animal;
 import kr.hs.dgsw.itdaserver.domain.animal.entity.RescueInfo;
 import kr.hs.dgsw.itdaserver.domain.animal.crawl.dto.request.MixRequest;
@@ -35,4 +36,8 @@ public interface AnimalRepository extends JpaRepository<Animal, Long> {
 
     @Query("select r.breed from Animal r")
     List<String> findBreed();
+
+    @Query("select new kr.hs.dgsw.itdaserver.domain.animal.crawl.dto.response.AnimalBreedResponse(r.number, a.breed) "
+            + "from Animal a join a.rescueInfo r")
+    List<AnimalBreedResponse> findBreedResponses();
 }

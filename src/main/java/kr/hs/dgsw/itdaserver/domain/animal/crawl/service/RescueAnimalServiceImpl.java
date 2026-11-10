@@ -319,16 +319,7 @@ public class RescueAnimalServiceImpl implements RescueAnimalService {
     }
 
     @Override
-    public List<AnimalBreedResponse> searchBreed() throws Exception{
-        List<Animal> animals = animalRepository.findAll();
-
-        List<AnimalBreedResponse> animalBreedResponses = new ArrayList<>();
-
-        for(Animal animal : animals){
-            AnimalBreedResponse animalBreedResponse = AnimalBreedResponse.from(animal);
-            animalBreedResponses.add(animalBreedResponse);
-        }
-
-        return animalBreedResponses;
+    public List<AnimalBreedResponse> searchBreed() {
+        return animalRepository.findBreedResponses();
     }
 }
