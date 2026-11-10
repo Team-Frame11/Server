@@ -18,7 +18,7 @@ import org.springframework.web.multipart.MultipartFile;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.json.JsonMapper;
 
-@Tag(name = "02. 제보/게시판 API", description = "게시글(제보/입양 등) CRUD API")
+@Tag(name = "03. 제보/게시판 API", description = "게시글(제보/입양 등) CRUD API")
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/posts")
