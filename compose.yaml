@@ -42,7 +42,6 @@ services:
       CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:5173}
       REFRESH_TOKEN_COOKIE_SECURE: ${REFRESH_TOKEN_COOKIE_SECURE:-true}
       REFRESH_TOKEN_COOKIE_SAME_SITE: ${REFRESH_TOKEN_COOKIE_SAME_SITE:-None}
-      MATCH_AI_SERVER_URL: ${MATCH_AI_SERVER_URL:-https://snowflake-reputably-dreamland.ngrok-free.dev}
       RESCUE_API_SERVICE_KEY: ${RESCUE_API_SERVICE_KEY:-}
       AI_SERVER_URL: ${AI_SERVER_URL:-https://snowflake-reputably-dreamland.ngrok-free.dev/api/v1/ai/breed/analyze}
       AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:?Set AWS_ACCESS_KEY_ID in the .env file}
