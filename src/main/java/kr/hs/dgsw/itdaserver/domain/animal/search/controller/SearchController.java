@@ -2,38 +2,41 @@ package kr.hs.dgsw.itdaserver.domain.animal.search.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springdoc.core.annotations.ParameterObject;
+import jakarta.validation.Valid;
+import kr.hs.dgsw.itdaserver.domain.animal.search.dto.request.RecommendedBreedRequest;
 import kr.hs.dgsw.itdaserver.domain.animal.search.dto.request.SearchRequest;
 import kr.hs.dgsw.itdaserver.domain.animal.search.dto.response.AnimalDetailResponse;
 import kr.hs.dgsw.itdaserver.domain.animal.search.dto.response.SearchResponse;
 import kr.hs.dgsw.itdaserver.domain.animal.search.service.SearchService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-@Tag(name = "05. 검색 API", description = "유기동물 다중 필터 검색 및 상세 정보 조회 API")
+@Tag(name = "05. 검색 API", description = "유기동물 검색·상세 조회 및 추천 품종 저장·조회 API")
 @Slf4j
 @RestController
-@RequestMapping("/api/searches")
+@RequestMapping("/api/searches/animals")
 @RequiredArgsConstructor
 public class SearchController {
 
     private final SearchService searchService;
 
     @Operation(summary = "강아지 품종 목록 조회")
-    @GetMapping("/animals/breeds")
+    @GetMapping("/breeds")
     public ResponseEntity<List<String>> getDogBreeds() {
         return ResponseEntity.ok(searchService.getDogBreeds());
     }
 
     @Operation(summary = "유기동물 다중 조건 검색")
-    @GetMapping("/animals")
+    @GetMapping
     public ResponseEntity<Page<SearchResponse>> searchAnimals(
             @ParameterObject @ModelAttribute SearchRequest request,
             @ParameterObject @PageableDefault(size = 30, page = 0) Pageable pageable
@@ -44,12 +47,31 @@ public class SearchController {
     }
 
     @Operation(summary = "유기동물 상세 정보 조회")
-    @GetMapping("/animals/{animalId}")
+    @GetMapping("/{animalId}")
     public ResponseEntity<AnimalDetailResponse> getAnimalDetail(
             @PathVariable Long animalId
     ) {
         log.info("유기견 상세 조회 요청: animalId={}", animalId);
         AnimalDetailResponse result = searchService.getAnimalDetail(animalId);
         return ResponseEntity.ok(result);
+    }
+
+    @Operation(summary = "추천 품종 저장")
+    @PostMapping("/recommendation")
+    public ResponseEntity<String> saveRecommendedBreed(
+            @AuthenticationPrincipal Long userId,
+            @Valid @RequestBody RecommendedBreedRequest request
+    ) {
+        searchService.saveRecommendedBreed(userId, request.getBreed());
+        return ResponseEntity.ok("AI 인터뷰 결과가 성공적으로 저장되었습니다.");
+    }
+
+    @Operation(summary = "저장된 추천 품종의 유기동물 조회")
+    @GetMapping("/recommendation")
+    public ResponseEntity<Page<SearchResponse>> getRecommendedAnimals(
+            @AuthenticationPrincipal Long userId,
+            @ParameterObject @PageableDefault(size = 30, page = 0) Pageable pageable
+    ) {
+        return ResponseEntity.ok(searchService.getRecommendedAnimals(userId, pageable));
     }
 }

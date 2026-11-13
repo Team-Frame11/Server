@@ -49,7 +49,7 @@ public class AnimalQueryRepository {
                 .fetch();
     }
 
-    public Page<SearchResponse> findMatchingAnimals(SearchRequest request, Pageable pageable) {
+    public Page<SearchResponse> findAnimals(SearchRequest request, Pageable pageable) {
         SearchRangeValidator.validate(request.getMinAge(), request.getMaxAge(),
                 request.getMinWeight(), request.getMaxWeight());
         boolean needsRescueJoin = StringUtils.hasText(request.getOrgan())
@@ -90,21 +90,6 @@ public class AnimalQueryRepository {
         });
     }
 
-    public Page<SearchResponse> findFallbackAnimals(SearchRequest request, Pageable pageable) {
-        SearchRequest fallbackRequest = SearchRequest.builder()
-                .organ(request.getOrgan())
-                .gender(request.getGender())
-                .minAge(request.getMinAge())
-                .maxAge(request.getMaxAge())
-                .minWeight(request.getMinWeight())
-                .maxWeight(request.getMaxWeight())
-                .center(request.getCenter())
-                .state(request.getState())
-                .build();
-
-        return findMatchingAnimals(fallbackRequest, pageable);
-    }
-
     private Predicate[] searchConditions(SearchRequest request) {
         return new Predicate[]{
                 stateContains(request.getState()),
@@ -112,6 +97,7 @@ public class AnimalQueryRepository {
                 breedContains(request.getBreed()),
                 centerContains(request.getCenter()),
                 genderCondition(request.getGender()),
+                neuteringEq(request.getNeutering()),
                 ageBetween(request.getMinAge(), request.getMaxAge()),
                 weightBetween(request.getMinWeight(), request.getMaxWeight())
         };
@@ -142,12 +128,16 @@ public class AnimalQueryRepository {
         String normalized = gender.trim().toUpperCase(Locale.ROOT);
         return switch (normalized) {
             case "ANY" -> null;
-            case "중성화" -> animal.neutering.isTrue();
+            case "중성화" -> throw new IllegalArgumentException("중성화 여부는 neutering으로 입력해 주세요.");
             case "F", "암컷" -> animal.gender.in("F", "암컷");
             case "M", "수컷" -> animal.gender.in("M", "수컷");
             case "Q", "미상" -> animal.gender.in("Q", "미상");
             default -> animal.gender.eq(gender.trim());
         };
+    }
+
+    private BooleanExpression neuteringEq(Boolean neutering) {
+        return neutering == null ? null : animal.neutering.eq(neutering);
     }
 
     private NumberExpression<Integer> ageYears() {

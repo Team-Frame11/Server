@@ -12,7 +12,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
-@Tag(name = "03. 댓글 API", description = "게시글에 달리는 댓글 조회 및 작성 API")
+@Tag(name = "04. 댓글 API", description = "게시글에 달리는 댓글 조회 및 작성 API")
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/posts")
