@@ -81,6 +81,7 @@ public class SecurityConfig {
                         "/api/animals",
                         "/api/animals/**"
                 ).permitAll()
+                .requestMatchers("/api/searches/animals/recommendation").authenticated()
                 .requestMatchers(HttpMethod.GET,
                         "/api/posts",
                         "/api/posts/{id}",
