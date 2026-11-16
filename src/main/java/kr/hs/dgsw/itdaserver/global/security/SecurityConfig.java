@@ -88,7 +88,8 @@ public class SecurityConfig {
                         "/api/animals",
                         "/api/animals/{animalId}",
                         "/api/searches/**",
-                        "/api/rescue/get/breed"
+                        "/api/rescue/get/breed",
+                        "/api/posts/{id}/comments"
                 ).permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/rescue/breed/callback").hasRole("ADMIN")
                 .requestMatchers("/api/rescue/crawl", "/api/rescue/breed/change").hasRole("ADMIN")
