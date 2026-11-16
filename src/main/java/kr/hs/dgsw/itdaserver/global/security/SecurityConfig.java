@@ -77,7 +77,9 @@ public class SecurityConfig {
                         "/swagger-ui/**",
                         "/swagger-ui.html",
                         "/actuator/health",
-                        "/actuator/prometheus"
+                        "/actuator/prometheus",
+                        "/api/animals",
+                        "/api/animals/**"
                 ).permitAll()
                 .requestMatchers(HttpMethod.GET,
                         "/api/posts",
