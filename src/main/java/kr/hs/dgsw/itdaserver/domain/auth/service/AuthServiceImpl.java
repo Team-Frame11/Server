@@ -121,7 +121,7 @@ public class AuthServiceImpl implements AuthService {
     public MeResponse me(Long userId) {
         User user = userRepository.findById(userId)
                 .orElseThrow(InvalidTokenException::new);
-        return new MeResponse(user.getId(), user.getName(), user.getUsername(), user.getEmail());
+        return new MeResponse(user.getId(), user.getName(), user.getUsername(), user.getEmail(), user.getRole());
     }
 
     @Override
