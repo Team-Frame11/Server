@@ -147,7 +147,8 @@ public class AnimalQueryRepository {
         if (!StringUtils.hasText(gender)) return null;
         String normalized = gender.trim().toUpperCase(Locale.ROOT);
         return switch (normalized) {
-            case "ANY", "중성화" -> null;
+            case "ANY" -> null;
+            case "중성화" -> throw new IllegalArgumentException("성별에는 암컷, 수컷, 미상 또는 ANY를 입력해 주세요.");
             case "F", "암컷" -> animal.gender.in("F", "암컷");
             case "M", "수컷" -> animal.gender.in("M", "수컷");
             case "Q", "미상" -> animal.gender.in("Q", "미상");
