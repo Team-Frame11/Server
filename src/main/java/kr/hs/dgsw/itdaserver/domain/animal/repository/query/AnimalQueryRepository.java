@@ -12,6 +12,7 @@ import com.querydsl.jpa.impl.JPAQuery;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import kr.hs.dgsw.itdaserver.domain.animal.search.dto.request.SearchRequest;
 import kr.hs.dgsw.itdaserver.domain.animal.search.dto.response.SearchResponse;
+import kr.hs.dgsw.itdaserver.domain.animal.search.dto.response.ShelterResponse;
 import kr.hs.dgsw.itdaserver.domain.animal.search.validation.SearchRangeValidator;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -46,6 +47,21 @@ public class AnimalQueryRepository {
                         breed.ne("")
                 )
                 .orderBy(breed.asc())
+                .fetch();
+    }
+
+    public List<ShelterResponse> findSheltersWithProtectedAnimals() {
+        StringExpression name = rescueInfo.center.trim();
+        StringExpression phone = Expressions.stringTemplate(
+                "nullif(nullif({0}, ''), '정보 없음')", rescueInfo.centernumber.trim());
+
+        return queryFactory.select(Projections.constructor(ShelterResponse.class,
+                        name, rescueInfo.centerAddress.max(), phone))
+                .from(animal)
+                .join(animal.rescueInfo, rescueInfo)
+                .where(animal.state.eq("보호중"), name.notIn("", "정보 없음"))
+                .groupBy(name, phone)
+                .orderBy(name.asc(), phone.asc())
                 .fetch();
     }
 

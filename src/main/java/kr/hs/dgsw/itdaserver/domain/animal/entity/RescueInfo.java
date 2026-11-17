@@ -26,13 +26,26 @@ public class RescueInfo {
     private String center;
     private String organ;
     private String centernumber;
+    private String centerAddress;
 
     @Builder
-    public RescueInfo(String number, String location, String center, String organ, String centernumber){
+    public RescueInfo(String number, String location, String center, String organ, String centernumber,
+                      String centerAddress) {
         this.number = number;
         this.location = location;
         this.center = center;
         this.organ = organ;
         this.centernumber = centernumber;
+        updateCenterAddress(centerAddress);
+    }
+
+    public void updateCenterAddress(String address) {
+        if (address == null) {
+            return;
+        }
+        String normalized = address.strip();
+        if (!normalized.isEmpty() && !normalized.equals("정보 없음")) {
+            this.centerAddress = normalized;
+        }
     }
 }
