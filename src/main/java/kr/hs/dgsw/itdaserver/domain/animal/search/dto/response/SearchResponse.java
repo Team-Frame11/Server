@@ -15,4 +15,9 @@ public class SearchResponse {
     private String gender;
     private String age;
     private Float weight;
+    private String type;
+    private String state;
+    private String location;
+    private String center;
+    private String noticeNumber;
 }

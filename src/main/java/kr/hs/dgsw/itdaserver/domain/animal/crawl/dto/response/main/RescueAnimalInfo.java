@@ -10,6 +10,7 @@ public record RescueAnimalInfo(
 
         @JsonProperty("desertionNo") String desertionNo,
         @JsonProperty("noticeNo") String noticeNo,
+        @JsonProperty("noticeSdt") String noticeStartDate,
         @JsonProperty("kindFullNm") String kindFullNm,
         @JsonProperty("colorCd") String colorCd,
         @JsonProperty("age") String age,

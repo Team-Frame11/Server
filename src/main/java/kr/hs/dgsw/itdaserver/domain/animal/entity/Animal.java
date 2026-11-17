@@ -6,9 +6,13 @@ import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import org.hibernate.annotations.DynamicUpdate;
+
+import java.time.LocalDate;
 
 @Entity
 @Table(name = "animals")
+@DynamicUpdate
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class Animal {
@@ -33,11 +37,12 @@ public class Animal {
     private String kindNm;
     private String upKind;
     private String state;
+    private LocalDate noticeStartDate;
 
 
     @Builder
     public Animal(String photourl,String gender,String breed,String color,String age, Float weight
-                  ,Boolean neutering, RescueInfo rescueInfo, String kindNm, String upKind, String state){
+                  ,Boolean neutering, RescueInfo rescueInfo, String kindNm, String upKind, String state, LocalDate noticeStartDate){
         this.photourl = photourl;
         this.gender = gender;
         this.breed = breed;
@@ -48,8 +53,15 @@ public class Animal {
         this.rescueInfo = rescueInfo;
         this.upKind = upKind;
         this.state = state;
+        this.noticeStartDate = noticeStartDate;
 
         this.kindNm = kindNm;
+    }
+
+    public void updateNoticeStartDate(LocalDate noticeStartDate) {
+        if (noticeStartDate != null) {
+            this.noticeStartDate = noticeStartDate;
+        }
     }
 
     public void setBreed(String breed){

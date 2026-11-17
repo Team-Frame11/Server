@@ -1,5 +1,6 @@
 package kr.hs.dgsw.itdaserver.domain.animal.repository;
 
+import kr.hs.dgsw.itdaserver.domain.animal.entity.Animal;
 import kr.hs.dgsw.itdaserver.domain.animal.entity.RescueInfo;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
@@ -12,7 +13,17 @@ import java.util.Optional;
 
 public interface RescueInfoRepository extends JpaRepository<RescueInfo, Long> {
 
-    List<RescueInfo> findAllByNumberIn(Collection<String> numbers);
+    interface ExistingNotice {
+        RescueInfo getRescueInfo();
+        Animal getAnimal();
+    }
+
+    @Query("""
+            select r as rescueInfo, a as animal from RescueInfo r
+            left join Animal a on a.rescueInfo = r
+            where r.number in :numbers
+            """)
+    List<ExistingNotice> findExistingNotices(@Param("numbers") Collection<String> numbers);
 
     Optional<RescueInfo> findByNumber(String number);
 

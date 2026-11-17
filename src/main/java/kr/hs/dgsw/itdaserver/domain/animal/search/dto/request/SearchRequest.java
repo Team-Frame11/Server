@@ -9,13 +9,10 @@ import lombok.*;
 @Builder
 public class SearchRequest {
 
+    private String type;
     private String breed;
     private String gender;
-    private Boolean neutering;
-    private Integer minAge;
-    private Integer maxAge;
-    private Double minWeight;
-    private Double maxWeight;
+    private Integer recentDays;
     private String organ;
     private String center;
     private String state;

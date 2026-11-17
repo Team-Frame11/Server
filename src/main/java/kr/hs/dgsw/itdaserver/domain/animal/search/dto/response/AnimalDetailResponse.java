@@ -10,8 +10,10 @@ import lombok.Getter;
 @Builder
 public class AnimalDetailResponse {
 
+    private static final String NOT_VACCINATED = "미접종";
+
     private Long animalId;
-    private String status;
+    private String state;
     private String type;
     private String breed;
     private String photoUrl;
@@ -32,10 +34,15 @@ public class AnimalDetailResponse {
     private String corona;
     private String canine;
 
+    // Keep the Search detail response compatible with clients that read status.
+    public String getStatus() {
+        return state;
+    }
+
     public static AnimalDetailResponse of(Animal animal, Health health, RescueInfo rescue) {
         return AnimalDetailResponse.builder()
                 .animalId(animal.getId())
-                .status(animal.getState())
+                .state(animal.getState())
                 .type(animal.getUpKind())
                 .breed(animal.getBreed())
                 .photoUrl(animal.getPhotourl())
@@ -51,10 +58,10 @@ public class AnimalDetailResponse {
                 .organ(rescue != null ? rescue.getOrgan() : null)
                 .centerNumber(rescue != null ? rescue.getCenternumber() : null)
 
-                .heart(health != null ? health.getHeart() : null)
-                .parvo(health != null ? health.getParvo() : null)
-                .corona(health != null ? health.getCorona() : null)
-                .canine(health != null ? health.getCanine() : null)
+                .heart(health != null ? health.getHeart() : NOT_VACCINATED)
+                .parvo(health != null ? health.getParvo() : NOT_VACCINATED)
+                .corona(health != null ? health.getCorona() : NOT_VACCINATED)
+                .canine(health != null ? health.getCanine() : NOT_VACCINATED)
                 .build();
     }
 }

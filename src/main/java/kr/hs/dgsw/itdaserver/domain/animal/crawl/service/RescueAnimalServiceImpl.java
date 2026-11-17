@@ -23,6 +23,9 @@ import org.springframework.web.client.RestClientException;
 
 import java.net.URI;
 import java.time.Duration;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -87,7 +90,7 @@ public class RescueAnimalServiceImpl implements RescueAnimalService {
                 notices.putIfAbsent(fit(detail.noticeNo(), 50), detail);
             }
 
-            Set<String> existingNumbers = updateExistingShelterAddresses(notices);
+            Set<String> existingNumbers = updateExistingNotices(notices);
             for (var notice : notices.entrySet()) {
                 String number = notice.getKey();
                 fetchedNumbers.add(number);
@@ -114,17 +117,22 @@ public class RescueAnimalServiceImpl implements RescueAnimalService {
         log.info("조회 끝 발견된 동물: {}, 새로 가져온 동물: {}, 삭제한 동물: {}", check, count, deleteCount);
     }
 
-    private Set<String> updateExistingShelterAddresses(Map<String, RescueAnimalInfo> notices) {
+    private Set<String> updateExistingNotices(Map<String, RescueAnimalInfo> notices) {
         if (notices.isEmpty()) {
             return Set.of();
         }
         return transactionTemplate.execute(status -> {
-            List<RescueInfo> rescues = rescueInfoRepository.findAllByNumberIn(notices.keySet());
+            List<RescueInfoRepository.ExistingNotice> existing = rescueInfoRepository.findExistingNotices(notices.keySet());
             Set<String> existingNumbers = new HashSet<>();
-            for (RescueInfo rescue : rescues) {
-                String number = rescue.getNumber();
-                rescue.updateCenterAddress(notices.get(number).careAddr());
-                existingNumbers.add(number);
+            for (var notice : existing) {
+                RescueInfo rescue = notice.getRescueInfo();
+                RescueAnimalInfo detail = notices.get(rescue.getNumber());
+                rescue.updateCenterAddress(detail.careAddr());
+                Animal animal = notice.getAnimal();
+                if (animal != null) {
+                    animal.updateNoticeStartDate(parseNoticeStartDate(detail.noticeStartDate()));
+                }
+                existingNumbers.add(rescue.getNumber());
             }
             return existingNumbers;
         });
@@ -230,6 +238,7 @@ public class RescueAnimalServiceImpl implements RescueAnimalService {
                 .upKind(fit(detail.upKind() != null ? detail.upKind() : "미상", 10))
                 .kindNm(fit(detail.kindNm() != null ? detail.kindNm() : "미상", 50))
                 .state(detail.state())
+                .noticeStartDate(parseNoticeStartDate(detail.noticeStartDate()))
                 .build();
         animalRepository.save(animal);
 
@@ -276,6 +285,17 @@ public class RescueAnimalServiceImpl implements RescueAnimalService {
         animalRepository.delete(animal);
         rescueInfoRepository.delete(rescueInfo);
         return photoUrl;
+    }
+
+    private static LocalDate parseNoticeStartDate(String value) {
+        if (value == null || value.isBlank()) {
+            return null;
+        }
+        try {
+            return LocalDate.parse(value.strip(), DateTimeFormatter.BASIC_ISO_DATE);
+        } catch (DateTimeParseException ignored) {
+            return null;
+        }
     }
 
     private static Float parseWeight(String weight) {
