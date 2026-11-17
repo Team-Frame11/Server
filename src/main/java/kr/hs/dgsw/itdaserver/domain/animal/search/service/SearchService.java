@@ -9,6 +9,7 @@ import kr.hs.dgsw.itdaserver.domain.animal.repository.query.AnimalQueryRepositor
 import kr.hs.dgsw.itdaserver.domain.animal.search.dto.request.SearchRequest;
 import kr.hs.dgsw.itdaserver.domain.animal.search.dto.response.AnimalDetailResponse;
 import kr.hs.dgsw.itdaserver.domain.animal.search.dto.response.SearchResponse;
+import kr.hs.dgsw.itdaserver.domain.animal.search.dto.response.ShelterResponse;
 import kr.hs.dgsw.itdaserver.domain.user.entity.User;
 import kr.hs.dgsw.itdaserver.domain.user.repository.UserRepository;
 import kr.hs.dgsw.itdaserver.global.exception.NotFoundException;
@@ -33,6 +34,11 @@ public class SearchService {
     @Transactional(readOnly = true)
     public List<String> getDogBreeds() {
         return animalQueryRepository.findDistinctDogBreeds();
+    }
+
+    @Transactional(readOnly = true)
+    public List<ShelterResponse> getShelters() {
+        return animalQueryRepository.findSheltersWithProtectedAnimals();
     }
 
     @Transactional(readOnly = true)

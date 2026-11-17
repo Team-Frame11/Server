@@ -7,6 +7,7 @@ import kr.hs.dgsw.itdaserver.domain.animal.search.dto.request.RecommendedBreedRe
 import kr.hs.dgsw.itdaserver.domain.animal.search.dto.request.SearchRequest;
 import kr.hs.dgsw.itdaserver.domain.animal.search.dto.response.AnimalDetailResponse;
 import kr.hs.dgsw.itdaserver.domain.animal.search.dto.response.SearchResponse;
+import kr.hs.dgsw.itdaserver.domain.animal.search.dto.response.ShelterResponse;
 import kr.hs.dgsw.itdaserver.domain.animal.search.dto.response.SurveyStatusResponse;
 import kr.hs.dgsw.itdaserver.domain.animal.search.service.SearchService;
 import lombok.RequiredArgsConstructor;
@@ -22,23 +23,29 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-@Tag(name = "05. 검색 API", description = "유기동물 검색·상세 조회 및 추천 품종 저장·조회 API")
+@Tag(name = "05. 검색 API", description = "유기동물 검색·상세 조회, 보호소 목록 조회 및 추천 품종 저장·조회 API")
 @Slf4j
 @RestController
-@RequestMapping("/api/searches/animals")
+@RequestMapping("/api/searches")
 @RequiredArgsConstructor
 public class SearchController {
 
     private final SearchService searchService;
 
     @Operation(summary = "강아지 품종 목록 조회")
-    @GetMapping("/breeds")
+    @GetMapping("/animals/breeds")
     public ResponseEntity<List<String>> getDogBreeds() {
         return ResponseEntity.ok(searchService.getDogBreeds());
     }
 
+    @Operation(summary = "보호 중인 동물이 있는 보호소 목록 조회")
+    @GetMapping("/shelters")
+    public ResponseEntity<List<ShelterResponse>> getShelters() {
+        return ResponseEntity.ok(searchService.getShelters());
+    }
+
     @Operation(summary = "유기동물 다중 조건 검색")
-    @GetMapping
+    @GetMapping("/animals")
     public ResponseEntity<Page<SearchResponse>> searchAnimals(
             @ParameterObject @ModelAttribute SearchRequest request,
             @ParameterObject @PageableDefault(size = 30, page = 0) Pageable pageable
@@ -49,7 +56,7 @@ public class SearchController {
     }
 
     @Operation(summary = "유기동물 상세 정보 조회")
-    @GetMapping("/{animalId}")
+    @GetMapping("/animals/{animalId}")
     public ResponseEntity<AnimalDetailResponse> getAnimalDetail(
             @PathVariable Long animalId
     ) {
@@ -59,7 +66,7 @@ public class SearchController {
     }
 
     @Operation(summary = "추천 품종 저장")
-    @PostMapping("/recommendation")
+    @PostMapping("/animals/recommendation")
     public ResponseEntity<String> saveRecommendedBreed(
             @AuthenticationPrincipal Long userId,
             @Valid @RequestBody RecommendedBreedRequest request
@@ -69,7 +76,7 @@ public class SearchController {
     }
 
     @Operation(summary = "저장된 추천 품종의 유기동물 조회")
-    @GetMapping("/recommendation")
+    @GetMapping("/animals/recommendation")
     public ResponseEntity<Page<SearchResponse>> getRecommendedAnimals(
             @AuthenticationPrincipal Long userId,
             @ParameterObject @PageableDefault(size = 30, page = 0) Pageable pageable
@@ -78,7 +85,7 @@ public class SearchController {
     }
 
     @Operation(summary = "내 검사 완료 여부 조회", description = "로그인한 사용자의 추천 품종 저장 여부를 반환합니다.")
-    @GetMapping("/recommendation/status")
+    @GetMapping("/animals/recommendation/status")
     public ResponseEntity<SurveyStatusResponse> getSurveyStatus(@AuthenticationPrincipal Long userId) {
         return ResponseEntity.ok().cacheControl(CacheControl.noStore())
                 .body(new SurveyStatusResponse(searchService.isSurveyComplete(userId)));

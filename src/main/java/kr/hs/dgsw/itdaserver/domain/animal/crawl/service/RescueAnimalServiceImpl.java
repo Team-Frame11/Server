@@ -25,7 +25,9 @@ import java.net.URI;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 @Service
@@ -76,17 +78,20 @@ public class RescueAnimalServiceImpl implements RescueAnimalService {
                 allPagesOk = false;
                 continue;
             }
-            var items = response.response().body().items().item();
-            Set<String> existingNumbers = rescueInfoRepository.findExistingNumbers(
-                    items.stream().map(detail -> fit(detail.noticeNo(), 50)).toList());
-            for (RescueAnimalInfo detail : items) {
+            Map<String, RescueAnimalInfo> notices = new LinkedHashMap<>();
+            for (RescueAnimalInfo detail : response.response().body().items().item()) {
                 if (detail.noticeNo() == null || detail.noticeNo().isBlank()) {
                     log.warn("공고번호 누락으로 건너뜁니다.");
                     continue;
                 }
-                String number = fit(detail.noticeNo(), 50);
+                notices.putIfAbsent(fit(detail.noticeNo(), 50), detail);
+            }
+
+            Set<String> existingNumbers = updateExistingShelterAddresses(notices);
+            for (var notice : notices.entrySet()) {
+                String number = notice.getKey();
                 fetchedNumbers.add(number);
-                if (!existingNumbers.contains(number) && saveAnimal(detail)) {
+                if (!existingNumbers.contains(number) && saveAnimal(notice.getValue())) {
                     count++;
                 }
                 check++;
@@ -107,6 +112,22 @@ public class RescueAnimalServiceImpl implements RescueAnimalService {
         }
 
         log.info("조회 끝 발견된 동물: {}, 새로 가져온 동물: {}, 삭제한 동물: {}", check, count, deleteCount);
+    }
+
+    private Set<String> updateExistingShelterAddresses(Map<String, RescueAnimalInfo> notices) {
+        if (notices.isEmpty()) {
+            return Set.of();
+        }
+        return transactionTemplate.execute(status -> {
+            List<RescueInfo> rescues = rescueInfoRepository.findAllByNumberIn(notices.keySet());
+            Set<String> existingNumbers = new HashSet<>();
+            for (RescueInfo rescue : rescues) {
+                String number = rescue.getNumber();
+                rescue.updateCenterAddress(notices.get(number).careAddr());
+                existingNumbers.add(number);
+            }
+            return existingNumbers;
+        });
     }
 
     private boolean saveAnimal(RescueAnimalInfo detail) {
@@ -193,6 +214,7 @@ public class RescueAnimalServiceImpl implements RescueAnimalService {
                 .location(fit(detail.happenPlace() != null ? detail.happenPlace() : "정보 없음", 50))
                 .center(fit(detail.careNm() != null ? detail.careNm() : "정보 없음", 50))
                 .organ(fit(detail.orgNm() != null ? detail.orgNm() : "정보 없음", 50))
+                .centerAddress(detail.careAddr())
                 .centernumber(fit(detail.careTel() != null  ? detail.careTel() : "정보 없음", 50))
                 .build();
         rescueInfoRepository.save(rescueInfo);
