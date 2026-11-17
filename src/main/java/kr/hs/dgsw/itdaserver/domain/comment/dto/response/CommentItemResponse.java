@@ -7,6 +7,6 @@ public record CommentItemResponse(
         String nickname
 ) {
     public static CommentItemResponse from(PostComment postComment) {
-        return new CommentItemResponse(postComment.getComment(), postComment.getUser().getUsername());
+        return new CommentItemResponse(postComment.getComment(), postComment.getUser().getName());
     }
 }
