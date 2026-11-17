@@ -77,16 +77,20 @@ public class SecurityConfig {
                         "/swagger-ui/**",
                         "/swagger-ui.html",
                         "/actuator/health",
-                        "/actuator/prometheus"
+                        "/actuator/prometheus",
+                        "/api/animals",
+                        "/api/animals/**"
                 ).permitAll()
                 .requestMatchers("/api/searches/animals/recommendation").authenticated()
+                .requestMatchers(HttpMethod.GET, "/api/searches/animals/recommendation/status").authenticated()
                 .requestMatchers(HttpMethod.GET,
                         "/api/posts",
                         "/api/posts/{id}",
                         "/api/animals",
                         "/api/animals/{animalId}",
                         "/api/searches/**",
-                        "/api/rescue/get/breed"
+                        "/api/rescue/get/breed",
+                        "/api/posts/{id}/comments"
                 ).permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/rescue/breed/callback").hasRole("ADMIN")
                 .requestMatchers("/api/rescue/crawl", "/api/rescue/breed/change").hasRole("ADMIN")

@@ -8,6 +8,7 @@ import kr.hs.dgsw.itdaserver.domain.animal.search.dto.request.SearchRequest;
 import kr.hs.dgsw.itdaserver.domain.animal.search.dto.response.AnimalDetailResponse;
 import kr.hs.dgsw.itdaserver.domain.animal.search.dto.response.SearchResponse;
 import kr.hs.dgsw.itdaserver.domain.animal.search.dto.response.ShelterResponse;
+import kr.hs.dgsw.itdaserver.domain.animal.search.dto.response.SurveyStatusResponse;
 import kr.hs.dgsw.itdaserver.domain.animal.search.service.SearchService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -15,6 +16,7 @@ import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
+import org.springframework.http.CacheControl;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
@@ -80,5 +82,12 @@ public class SearchController {
             @ParameterObject @PageableDefault(size = 30, page = 0) Pageable pageable
     ) {
         return ResponseEntity.ok(searchService.getRecommendedAnimals(userId, pageable));
+    }
+
+    @Operation(summary = "내 검사 완료 여부 조회", description = "로그인한 사용자의 추천 품종 저장 여부를 반환합니다.")
+    @GetMapping("/animals/recommendation/status")
+    public ResponseEntity<SurveyStatusResponse> getSurveyStatus(@AuthenticationPrincipal Long userId) {
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore())
+                .body(new SurveyStatusResponse(searchService.isSurveyComplete(userId)));
     }
 }

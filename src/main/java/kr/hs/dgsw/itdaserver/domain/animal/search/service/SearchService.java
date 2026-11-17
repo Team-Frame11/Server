@@ -55,6 +55,13 @@ public class SearchService {
     }
 
     @Transactional(readOnly = true)
+    public boolean isSurveyComplete(Long userId) {
+        return userRepository.findById(userId)
+                .map(User::isCheck)
+                .orElseThrow(() -> new NotFoundException("유저를 찾을 수 없습니다. ID: " + userId));
+    }
+
+    @Transactional(readOnly = true)
     public Page<SearchResponse> getRecommendedAnimals(Long userId, Pageable pageable) {
         String breed = userRepository.findById(userId)
                 .map(User::getRecommendedBreed)

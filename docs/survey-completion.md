@@ -1,6 +1,6 @@
-# 서버 내부 심리검사 완료 상태
+# 심리검사 완료 상태
 
-`users.is_check`는 서버 내부에서만 사용하는 boolean 값이다. 신규 회원 기본값은 false다.
+`users.is_check`는 서버가 관리하는 boolean 값이다. 신규 회원 기본값은 false다.
 `User.isCheck()`로 조회하고 `User.completeSurvey()`로 완료 처리한다.
 
 현재 완료 기준은 `POST /api/searches/animals/recommendation`의 추천 품종 저장 성공이다.
@@ -15,3 +15,11 @@ V29는 기존 추천 품종을 `users.recommended_breed`로 옮긴 뒤 `matches`
 `/api/auth/me`, `/api/users/me` 및 회원가입 요청에는 이 값을 포함하지 않는다.
 사용자가 임의로 값을 변경하는 API도 없다. 엔티티 직렬화에서도 제외한다.
 추천 동물 조회는 `GET /api/searches/animals/recommendation`에서 로그인 사용자의 저장된 품종으로 검색한다.
+
+## 내 검사 완료 여부 조회
+
+`GET /api/searches/animals/recommendation/status`에 액세스 토큰을 보낸다.
+별도의 사용자 ID 없이 로그인한 본인의 상태를 조회하며, 응답은 캐시하지 않는다.
+
+- `200` — `{"isCheck": false}` (미완료) 또는 `{"isCheck": true}` (완료)
+- `401` — 유효한 인증 정보가 없음
