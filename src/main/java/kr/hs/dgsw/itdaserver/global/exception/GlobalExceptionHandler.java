@@ -10,6 +10,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.http.ResponseEntity;
+import kr.hs.dgsw.itdaserver.domain.post.report.PostReportConflictException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -57,6 +58,11 @@ public class GlobalExceptionHandler {
     public ResponseEntity<MessageResponse> handleIllegalArgument(IllegalArgumentException exception) {
         String message = exception.getMessage() != null ? exception.getMessage() : "요청 값을 확인해 주세요.";
         return ResponseEntity.badRequest().body(new MessageResponse(message));
+    }
+
+    @ExceptionHandler(PostReportConflictException.class)
+    public ResponseEntity<MessageResponse> handlePostReportConflict(PostReportConflictException exception) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(new MessageResponse(exception.getMessage()));
     }
 
     @ExceptionHandler(DataIntegrityViolationException.class)
