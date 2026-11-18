@@ -33,6 +33,7 @@ public class Animal {
     private String kindNm;
     private String upKind;
     private String state;
+    private Boolean hide;
 
 
     @Builder
@@ -48,8 +49,8 @@ public class Animal {
         this.rescueInfo = rescueInfo;
         this.upKind = upKind;
         this.state = state;
-
         this.kindNm = kindNm;
+        this.hide = false;
     }
 
     public void setBreed(String breed){
@@ -58,5 +59,9 @@ public class Animal {
 
     public void setKindNm(String kindNm){
         this.kindNm = kindNm;
+    }
+
+    public void changeHide(){
+        this.hide = !this.hide;
     }
 }

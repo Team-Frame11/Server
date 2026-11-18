@@ -14,7 +14,8 @@ public record AnimalItemResponse(
         String state,
         String location,
         String center,
-        String noticeNumber
+        String noticeNumber,
+        Boolean hide
 ) {
     public static AnimalItemResponse from(Animal animal) {
         RescueInfo rescue = animal.getRescueInfo();
@@ -29,7 +30,8 @@ public record AnimalItemResponse(
                 animal.getState(),
                 rescue != null ? rescue.getLocation() : null,
                 rescue != null ? rescue.getCenter() : null,
-                rescue != null ? rescue.getNumber() : null
+                rescue != null ? rescue.getNumber() : null,
+                animal.getHide()
         );
     }
 }

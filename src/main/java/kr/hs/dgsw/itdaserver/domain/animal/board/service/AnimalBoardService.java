@@ -47,4 +47,11 @@ public class AnimalBoardService {
         Health health = healthRepository.findByAnimal(animal).orElse(null);
         return AnimalBoardDetailResponse.of(animal, health);
     }
+
+    @Transactional
+    public void setHide(Long animalId){
+        Animal animal = animalRepository.findWithRescueInfoById(animalId)
+                .orElseThrow(() -> new NotFoundException("해당 유기견 정보를 찾을 수 없습니다. ID: " + animalId));
+        animal.changeHide();
+    }
 }

@@ -7,11 +7,7 @@ import kr.hs.dgsw.itdaserver.domain.animal.board.dto.response.AnimalPageResponse
 import kr.hs.dgsw.itdaserver.domain.animal.board.service.AnimalBoardService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @Tag(name = "07. 유기동물 게시판 API", description = "보호 중인 유기동물 목록 및 상세 조회 API")
 @RestController
@@ -35,5 +31,12 @@ public class AnimalBoardController {
     @GetMapping("/{animalId}")
     public ResponseEntity<AnimalBoardDetailResponse> getAnimal(@PathVariable Long animalId) {
         return ResponseEntity.ok(animalBoardService.getAnimal(animalId));
+    }
+
+    @Operation(summary = "유기동물 모자이크 처리")
+    @PutMapping("/{animalId}")
+    public ResponseEntity<Void> setHide(@PathVariable Long animalId){
+        animalBoardService.setHide(animalId);
+        return ResponseEntity.ok().build();
     }
 }
