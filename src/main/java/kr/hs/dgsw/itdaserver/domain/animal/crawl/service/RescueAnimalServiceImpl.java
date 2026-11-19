@@ -87,7 +87,7 @@ public class RescueAnimalServiceImpl implements RescueAnimalService {
                 notices.putIfAbsent(fit(detail.noticeNo(), 50), detail);
             }
 
-            Set<String> existingNumbers = updateExistingShelterAddresses(notices);
+            Set<String> existingNumbers = updateExistingRescueInfos(notices);
             for (var notice : notices.entrySet()) {
                 String number = notice.getKey();
                 fetchedNumbers.add(number);
@@ -114,7 +114,7 @@ public class RescueAnimalServiceImpl implements RescueAnimalService {
         log.info("조회 끝 발견된 동물: {}, 새로 가져온 동물: {}, 삭제한 동물: {}", check, count, deleteCount);
     }
 
-    private Set<String> updateExistingShelterAddresses(Map<String, RescueAnimalInfo> notices) {
+    private Set<String> updateExistingRescueInfos(Map<String, RescueAnimalInfo> notices) {
         if (notices.isEmpty()) {
             return Set.of();
         }
@@ -123,7 +123,9 @@ public class RescueAnimalServiceImpl implements RescueAnimalService {
             Set<String> existingNumbers = new HashSet<>();
             for (RescueInfo rescue : rescues) {
                 String number = rescue.getNumber();
-                rescue.updateCenterAddress(notices.get(number).careAddr());
+                RescueAnimalInfo detail = notices.get(number);
+                rescue.updateCenterAddress(detail.careAddr());
+                rescue.updateDesertionNo(detail.desertionNo());
                 existingNumbers.add(number);
             }
             return existingNumbers;
@@ -211,6 +213,7 @@ public class RescueAnimalServiceImpl implements RescueAnimalService {
 
         RescueInfo rescueInfo = RescueInfo.builder()
                 .number(fit(detail.noticeNo(), 50))
+                .desertionNo(detail.desertionNo())
                 .location(fit(detail.happenPlace() != null ? detail.happenPlace() : "정보 없음", 50))
                 .center(fit(detail.careNm() != null ? detail.careNm() : "정보 없음", 50))
                 .organ(fit(detail.orgNm() != null ? detail.orgNm() : "정보 없음", 50))
