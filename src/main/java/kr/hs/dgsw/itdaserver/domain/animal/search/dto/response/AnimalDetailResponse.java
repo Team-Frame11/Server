@@ -26,6 +26,7 @@ public class AnimalDetailResponse {
     private String center;
     private String organ;
     private String centerNumber;
+    private String sourceUrl;
 
     private String heart;
     private String parvo;
@@ -50,6 +51,7 @@ public class AnimalDetailResponse {
                 .center(rescue != null ? rescue.getCenter() : null)
                 .organ(rescue != null ? rescue.getOrgan() : null)
                 .centerNumber(rescue != null ? rescue.getCenternumber() : null)
+                .sourceUrl(rescue != null ? rescue.getSourceUrl() : null)
 
                 .heart(health != null ? health.getHeart() : null)
                 .parvo(health != null ? health.getParvo() : null)
