@@ -3,9 +3,33 @@
 ## 현재 추천 품종 저장·조회
 
 - 클라이언트는 AI 인터뷰에서 받은 추천 품종을 `POST /api/searches/animals/recommendation`에 `{"breed":"푸들"}` 형식으로 전달한다.
-- `GET /api/searches/animals/recommendation`은 DB의 품종명(`kindNm`)에 추천 품종이 포함된 동물을 일반 검색 쿼리로 조회한다. 두 요청에는 `Authorization: Bearer <accessToken>` 헤더를 사용하고, 서버가 토큰에서 사용자 ID를 가져온다.
+- `GET /api/searches/animals/recommendation`은 DB의 품종명(`kindNm`)에 추천 품종이 포함된 보호중 동물을 일반 검색 쿼리로 조회한다. 두 요청에는 `Authorization: Bearer <accessToken>` 헤더를 사용하고, 서버가 토큰에서 사용자 ID를 가져온다.
 - 추천 품종과 검사 완료 상태는 `users`에 저장한다. Flyway `V29`는 기존 품종을 `users.recommended_breed`로 옮긴 뒤 `matches` 테이블을 삭제한다. 검사 완료 처리 기준은 [심리검사 완료 상태](survey-completion.md)에 정리되어 있다.
 - `AI_SERVER_URL`은 크롤링에서 믹스견 품종을 분석할 때 사용한다.
+
+## 현재 검색 API
+
+- `GET /api/searches/animals`의 검색 조건은 `type`(종류: `개`, `고양이`, `기타`), `breed`(품종 부분 일치), `gender`, `organ`(기관), `center`(보호소), `state` 또는 `status`(상태)다. 상태를 생략하거나 공백으로 보내면 `보호중`만 조회한다. 상태를 명시하면 해당 문자열이 포함된 상태를 조회한다. 예를 들어 `status=종료`는 종료 상태들을 검색한다.
+- `state`와 `status`는 같은 조건이다. 둘을 함께 보내면 공백을 제거한 값이 같아야 하며, 다르면 HTTP 400을 반환한다. 목록·상세 응답의 `state`와 `status`도 같은 값을 반환한다.
+- 성별은 `F`/`암컷`, `M`/`수컷`, `Q`/`미상`을 지원한다. `ANY` 또는 생략은 성별 제한이 없다. `중성화` 전용 예외 처리는 없으며, 다른 일반 문자열처럼 성별과 비교한다.
+- 나이·체중·중성화 여부는 검색 조건에서 제거했다. 나이·체중 정렬 코드도 제거했다. 나이·체중 값과 중성화 여부는 기존처럼 응답에 포함한다.
+- 정렬은 `sort=id,desc`, `sort=id,asc`, `sort=breed,asc` 등을 사용할 수 있다. `createdAt`은 기존처럼 ID 정렬의 별칭이며 실제 공고일 정렬이 아니다. 정렬을 생략하면 ID 내림차순이다. 알 수 없는 정렬 이름도 지정한 방향의 ID 정렬로 처리한다.
+- 일반 검색과 추천 조회 모두 첫 페이지는 `page=0`이다. 기본 `size=30`, 허용 범위는 1~2000이다. `page<0` 또는 범위 밖 size는 HTTP 400이다. 요청 페이지 번호를 그대로 `Pageable`에 사용한다.
+- 목록은 `content`에 담는다. 응답의 `page`와 `number`는 모두 0부터 시작하며, `size`, `totalElements`, `totalPages`, `first`, `last`, `empty`를 함께 반환한다. Spring 내부 `pageable` 객체는 반환하지 않는다.
+- 목록과 상세 모두 `type`, `center`(보호소명), `location`(발견장소), `noticeNumber`(공고번호)를 반환한다. 목록의 체중은 Board와 동일하게 엔티티의 Float를 Double로 변환한다. 목록의 `name`은 `[개]` 같은 접두어를 뺀 품종명으로, 기존 AI 추천 카드가 종류 대신 품종을 제목으로 표시하도록 한다.
+- Board는 목록이 `items`, 첫 페이지가 1이고 Search는 목록이 `content`, 첫 페이지가 0이다. 프론트에서 Board를 Search로 바꿀 때 이 두 차이를 반영해야 한다. 기본 size도 Board 20, Search 30이다.
+- 상세 응답의 `heart`, `parvo`, `corona`, `canine`은 건강 정보 행이 없거나 개별 값이 null/공백이면 `미접종`이다. 기록된 `접종`, `미상` 등의 문자열은 유지한다.
+- 목록·추천·상세 응답은 원본 `photoUrl`과 `hide`를 함께 반환한다. 관리자(`ADMIN`)가 `PUT /api/searches/animals/{animalId}`를 호출하면 저장된 `hide`가 반전된다. 요청 본문은 없으며 성공 시 HTTP 200을 반환한다. 비로그인은 HTTP 401, 일반 사용자는 HTTP 403이다. Board와 같은 동물의 값을 공유하고, 사진 모자이크 표시는 프론트에서 `hide`에 따라 적용한다.
+- 품종 목록 API는 기존처럼 모든 상태의 강아지 품종을 반환한다. 보호소 목록 API는 보호중인 동물이 있는 보호소를 반환한다.
+
+## 프론트 연동 검증 (2026-11-19)
+
+- Web main `80ca5348`의 API 변환 코드로 확인했다. 같은 데이터의 Board 목록 12개 필드와 Search 목록 필드 값, 일반·건강 정보 미존재 상세 필드 값은 일치한다. Board의 `items`와 1페이지를 Search의 `content`와 0페이지로 바꾸는 클라이언트 처리는 필요하다. API 주소만 바꾸면 기존 `petApi.fetchPets`와 `fetchAllPets`의 응답 형식 검사가 실패한다.
+- 기존 AI `matchApi.getMatchResult`는 `page=0`으로 조회하며 Search와 호환된다. `type`을 추가해도 Search의 `name`이 품종명을 반환하므로 `Match.jsx`의 카드 제목이 `개`로 바뀌지 않는다.
+- 기존 프론트에는 빈 추천 목록에서 목록 응답 객체를 동물 한 마리로 취급하여 `/adopt/undefined`를 만드는 경로가 남아 있다. 보호중인 개체가 없는 품종은 정상적으로 빈 목록을 반환하므로, 이 경우 프론트에서 빈 목록 여부를 먼저 확인해야 한다.
+- 기존 Web의 `saveMatchResult`는 브라우저 캐시에만 저장하고 백엔드 저장 API를 호출하지 않는다. 서버 저장이 필요하면 `POST /api/searches/animals/recommendation` 연동이 필요하다. 백엔드 저장·개인별 조회 자체는 JWT를 사용한 테스트에서 정상 동작했다.
+
+아래 초기 통합 항목들은 당시의 기록이며, 현재 검색 계약은 위 내용을 따른다.
 
 ## 초기 통합 기준과 데이터 보존
 

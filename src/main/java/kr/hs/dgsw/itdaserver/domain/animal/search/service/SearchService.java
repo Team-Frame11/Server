@@ -80,4 +80,11 @@ public class SearchService {
 
         return AnimalDetailResponse.of(animal, health, rescueInfo);
     }
+
+    @Transactional
+    public void setHide(Long animalId) {
+        Animal animal = animalRepository.findById(animalId)
+                .orElseThrow(() -> new NotFoundException("해당 유기동물을 찾을 수 없습니다. ID: " + animalId));
+        animal.changeHide();
+    }
 }

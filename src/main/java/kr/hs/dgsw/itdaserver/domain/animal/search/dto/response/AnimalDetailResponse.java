@@ -5,10 +5,13 @@ import kr.hs.dgsw.itdaserver.domain.animal.entity.Health;
 import kr.hs.dgsw.itdaserver.domain.animal.entity.RescueInfo;
 import lombok.Builder;
 import lombok.Getter;
+import org.springframework.util.StringUtils;
 
 @Getter
 @Builder
 public class AnimalDetailResponse {
+
+    private static final String NOT_VACCINATED = "미접종";
 
     private Long animalId;
     private String status;
@@ -20,6 +23,7 @@ public class AnimalDetailResponse {
     private String age;
     private Double weight;
     private Boolean neutering;
+    private Boolean hide;
 
     private String noticeNumber;
     private String location;
@@ -33,6 +37,10 @@ public class AnimalDetailResponse {
     private String corona;
     private String canine;
 
+    public String getState() {
+        return status;
+    }
+
     public static AnimalDetailResponse of(Animal animal, Health health, RescueInfo rescue) {
         return AnimalDetailResponse.builder()
                 .animalId(animal.getId())
@@ -44,7 +52,8 @@ public class AnimalDetailResponse {
                 .color(animal.getColor())
                 .age(animal.getAge())
                 .weight(animal.getWeight() == null ? null : animal.getWeight().doubleValue())
-                .neutering(animal.getNeutering())
+                .neutering(Boolean.TRUE.equals(animal.getNeutering()))
+                .hide(animal.getHide())
 
                 .noticeNumber(rescue != null ? rescue.getNumber() : null)
                 .location(rescue != null ? rescue.getLocation() : null)
@@ -53,10 +62,14 @@ public class AnimalDetailResponse {
                 .centerNumber(rescue != null ? rescue.getCenternumber() : null)
                 .sourceUrl(rescue != null ? rescue.getSourceUrl() : null)
 
-                .heart(health != null ? health.getHeart() : null)
-                .parvo(health != null ? health.getParvo() : null)
-                .corona(health != null ? health.getCorona() : null)
-                .canine(health != null ? health.getCanine() : null)
+                .heart(vaccinationStatus(health != null ? health.getHeart() : null))
+                .parvo(vaccinationStatus(health != null ? health.getParvo() : null))
+                .corona(vaccinationStatus(health != null ? health.getCorona() : null))
+                .canine(vaccinationStatus(health != null ? health.getCanine() : null))
                 .build();
+    }
+
+    private static String vaccinationStatus(String value) {
+        return StringUtils.hasText(value) ? value : NOT_VACCINATED;
     }
 }

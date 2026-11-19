@@ -83,6 +83,7 @@ public class SecurityConfig {
                 ).permitAll()
                 .requestMatchers("/api/searches/animals/recommendation").authenticated()
                 .requestMatchers(HttpMethod.GET, "/api/searches/animals/recommendation/status").authenticated()
+                .requestMatchers(HttpMethod.PUT, "/api/searches/animals/{animalId}").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.GET,
                         "/api/posts",
                         "/api/posts/{id}",
