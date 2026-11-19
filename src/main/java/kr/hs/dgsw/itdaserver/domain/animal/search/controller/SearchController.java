@@ -46,7 +46,7 @@ public class SearchController {
         return ResponseEntity.ok(searchService.getShelters());
     }
 
-    @Operation(summary = "유기동물 다중 조건 검색", description = "종류·품종·성별·기관·보호소·상태로 검색합니다. 상태를 생략하면 보호중인 동물만 조회하며, state와 status는 같은 상태 조건입니다.")
+    @Operation(summary = "유기동물 다중 조건 검색", description = "종류·품종·성별·기관·보호소·상태(state)로 검색합니다. state를 생략하면 보호중인 동물만 조회합니다.")
     @GetMapping("/animals")
     public ResponseEntity<SearchPageResponse> searchAnimals(
             @ParameterObject @ModelAttribute SearchRequest request,

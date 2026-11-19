@@ -11,7 +11,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
-@Tag(name = "02. 내 프로필 API")
+@Tag(name = "02. 내 프로필 API", description = "내 프로필 조회, 정보 수정 및 프로필 사진 관리 API")
 @RestController
 @RequestMapping("/api/users/me")
 public class ProfileController {

@@ -31,7 +31,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-@Tag(name = "게시물 신고", description = "실종·발견 제보 글 신고와 관리자 처리")
+@Tag(name = "08. 게시물 신고", description = "실종·발견 제보 글 신고와 관리자 처리")
 @RestController
 @RequestMapping(value = "/api", produces = MediaType.APPLICATION_JSON_VALUE)
 @RequiredArgsConstructor

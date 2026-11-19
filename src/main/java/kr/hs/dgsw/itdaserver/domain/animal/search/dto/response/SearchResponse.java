@@ -37,10 +37,6 @@ public class SearchResponse {
         this.hide = hide;
     }
 
-    public String getStatus() {
-        return state;
-    }
-
     public String getName() {
         if (breed == null || !breed.startsWith("[")) return breed;
         int prefixEnd = breed.indexOf(']');

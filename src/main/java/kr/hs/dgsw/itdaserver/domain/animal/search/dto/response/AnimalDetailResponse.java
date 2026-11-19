@@ -14,7 +14,7 @@ public class AnimalDetailResponse {
     private static final String NOT_VACCINATED = "미접종";
 
     private Long animalId;
-    private String status;
+    private String state;
     private String type;
     private String breed;
     private String photoUrl;
@@ -37,14 +37,10 @@ public class AnimalDetailResponse {
     private String corona;
     private String canine;
 
-    public String getState() {
-        return status;
-    }
-
     public static AnimalDetailResponse of(Animal animal, Health health, RescueInfo rescue) {
         return AnimalDetailResponse.builder()
                 .animalId(animal.getId())
-                .status(animal.getState())
+                .state(animal.getState())
                 .type(animal.getUpKind())
                 .breed(animal.getBreed())
                 .photoUrl(animal.getPhotourl())

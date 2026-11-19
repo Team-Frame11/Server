@@ -27,7 +27,7 @@ class ControllerTest {
     @BeforeEach
     void setUp() {
         s3Client = mock(S3Client.class);
-        imageStorage = new ImageStorage(s3Client, BUCKET, REGION);
+        imageStorage = new ImageStorage(s3Client, BUCKET, REGION, "");
     }
 
     @Test
