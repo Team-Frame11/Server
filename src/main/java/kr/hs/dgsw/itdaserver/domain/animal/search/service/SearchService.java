@@ -10,6 +10,7 @@ import kr.hs.dgsw.itdaserver.domain.animal.search.dto.request.SearchRequest;
 import kr.hs.dgsw.itdaserver.domain.animal.search.dto.response.AnimalDetailResponse;
 import kr.hs.dgsw.itdaserver.domain.animal.search.dto.response.SearchResponse;
 import kr.hs.dgsw.itdaserver.domain.animal.search.dto.response.ShelterResponse;
+import kr.hs.dgsw.itdaserver.domain.animal.search.dto.response.SurveyStatusResponse;
 import kr.hs.dgsw.itdaserver.domain.user.entity.User;
 import kr.hs.dgsw.itdaserver.domain.user.repository.UserRepository;
 import kr.hs.dgsw.itdaserver.global.exception.NotFoundException;
@@ -20,6 +21,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
+import java.time.Instant;
 import java.util.List;
 
 @Service
@@ -50,15 +52,14 @@ public class SearchService {
     public void saveRecommendedBreed(Long userId, String breed) {
         User user = userRepository.findForUpdate(userId)
                 .orElseThrow(() -> new NotFoundException("유저를 찾을 수 없습니다. ID: " + userId));
-        user.updateRecommendedBreed(breed.strip());
-        user.completeSurvey();
+        user.completeSurvey(breed.strip(), Instant.now());
     }
 
     @Transactional(readOnly = true)
-    public boolean isSurveyComplete(Long userId) {
-        return userRepository.findById(userId)
-                .map(User::isCheck)
+    public SurveyStatusResponse getSurveyStatus(Long userId) {
+        User user = userRepository.findById(userId)
                 .orElseThrow(() -> new NotFoundException("유저를 찾을 수 없습니다. ID: " + userId));
+        return new SurveyStatusResponse(user.isSurveyCompleteAt(Instant.now()), user.getSurveyCompletedAt());
     }
 
     @Transactional(readOnly = true)

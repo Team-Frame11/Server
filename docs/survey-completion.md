@@ -1,25 +1,28 @@
 # 심리검사 완료 상태
 
-`users.is_check`는 서버가 관리하는 boolean 값이다. 신규 회원 기본값은 false다.
-`User.isCheck()`로 조회하고 `User.completeSurvey()`로 완료 처리한다.
+## 내 검사 상태 조회
 
-현재 완료 기준은 `POST /api/searches/animals/recommendation`의 추천 품종 저장 성공이다.
-최초 저장과 결과 갱신 모두 같은 트랜잭션에서 true로 반영하며, 저장 실패 시 함께 롤백한다.
-실제 응답 작성·AI 분석 과정은 이 서버에서 검증하지 않으므로 이 값은 저장된 추천 결과의 존재를 기준으로 한다.
-사용자 행 잠금으로 동일 사용자의 동시 저장과 프로필 변경을 직렬화한다.
+`GET /api/searches/animals/recommendation/status`는 액세스 토큰으로 로그인한 사용자의 상태를 조회한다. 응답에는 `Cache-Control: no-store`가 적용된다.
 
-V28은 검사 완료 컬럼을 추가하고 기존 추천 기록이 있는 사용자를 true로 반영한다.
-V29는 기존 추천 품종을 `users.recommended_breed`로 옮긴 뒤 `matches` 테이블을 삭제한다.
-검사 초기화나 결과 삭제 API는 추가하지 않는다.
+| 상태 | isCheck | lastCompletedAt |
+| --- | --- | --- |
+| 최초 검사 전 | false | null |
+| 완료 후 30일 미만 | true | 마지막 검사 결과를 저장한 UTC 시각 |
+| 완료 후 30일이 지난 시점부터 | false | 마지막 검사 결과를 저장한 UTC 시각 |
+| V34 적용 이전 완료 이력만 있는 회원 | 마이그레이션 후 30일간 true, 이후 false | 다음 검사 결과를 저장할 때까지 null |
 
-`/api/auth/me`, `/api/users/me` 및 회원가입 요청에는 이 값을 포함하지 않는다.
-사용자가 임의로 값을 변경하는 API도 없다. 엔티티 직렬화에서도 제외한다.
-추천 동물 조회는 `GET /api/searches/animals/recommendation`에서 로그인 사용자의 저장된 품종으로 검색한다.
+예를 들어 12월 1일 오전 9시(한국 시간)에 검사를 완료하면 다음 상태를 반환한다.
 
-## 내 검사 완료 여부 조회
+```json
+{"isCheck": true, "lastCompletedAt": "2026-12-01T00:00:00Z"}
+```
 
-`GET /api/searches/animals/recommendation/status`에 액세스 토큰을 보낸다.
-별도의 사용자 ID 없이 로그인한 본인의 상태를 조회하며, 응답은 캐시하지 않는다.
+12월 31일 오전 9시(한국 시간)부터 재검사할 수 있다. 이때 `isCheck`는 false이며 이전 완료 시각은 계속 조회할 수 있다. 인증 정보가 유효하지 않으면 `401`을 반환한다.
 
-- `200` — `{"isCheck": false}` (미완료) 또는 `{"isCheck": true}` (완료)
-- `401` — 유효한 인증 정보가 없음
+## 검사 결과 저장
+
+`POST /api/searches/animals/recommendation`에 액세스 토큰과 추천 품종(예: `{"breed":"푸들"}`)을 보내면, 서버는 추천 품종을 저장한 시각을 검사 완료 시각으로 기록한다. 저장 후 30일(720시간)이 지나기 전에 다시 요청하면 `409`를 반환하고 이전 품종과 완료 시각을 유지한다. 동일 사용자의 동시 제출은 사용자 행 잠금 안에서 처리한다. 저장에 실패하면 완료 시각도 함께 롤백된다.
+
+기존 회원의 과거 완료 시각은 복원할 수 없어 V34에서는 `survey_completed_at`을 비워 둔다. 기존 완료 회원의 `survey_expires_at`만 마이그레이션 720시간 후로 설정한다. 기존 추천 품종은 보존한다.
+
+`GET /api/searches/animals/recommendation`은 저장된 추천 품종과 일치하는 동물을 조회한다. 추천 품종이 없으면 `404`를 반환한다. 완료 상태와 시각은 전용 상태 조회 API에서 확인할 수 있다.
