@@ -2,9 +2,13 @@ package kr.hs.dgsw.itdaserver.domain.user.entity;
 
 
 import jakarta.persistence.*;
+import kr.hs.dgsw.itdaserver.domain.user.exception.SurveyRetakeUnavailableException;
+import lombok.AccessLevel;
 import lombok.Getter;
 import org.hibernate.annotations.DynamicUpdate;
 
+import java.time.Duration;
+import java.time.Instant;
 import java.time.LocalDate;
 
 @Entity
@@ -12,6 +16,8 @@ import java.time.LocalDate;
 @DynamicUpdate
 @Getter
 public class User {
+
+    private static final Duration SURVEY_VALIDITY = Duration.ofDays(30);
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -33,8 +39,17 @@ public class User {
     private String gender;
 
     @com.fasterxml.jackson.annotation.JsonIgnore
+    @Getter(AccessLevel.NONE)
     @Column(name = "is_check", nullable = false)
     private boolean isCheck = false;
+
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    @Column(name = "survey_completed_at")
+    private Instant surveyCompletedAt;
+
+    @Getter(AccessLevel.NONE)
+    @Column(name = "survey_expires_at")
+    private Instant surveyExpiresAt;
 
     @com.fasterxml.jackson.annotation.JsonIgnore
     @Column(name = "recommended_breed", length = 255)
@@ -57,17 +72,18 @@ public class User {
         this.gender = gender;
     }
 
-    @com.fasterxml.jackson.annotation.JsonIgnore
-    public boolean isCheck() {
-        return isCheck;
+    public boolean isSurveyCompleteAt(Instant now) {
+        return isCheck && surveyExpiresAt != null && surveyExpiresAt.isAfter(now);
     }
 
-    public void completeSurvey() {
-        this.isCheck = true;
-    }
-
-    public void updateRecommendedBreed(String breed) {
+    public void completeSurvey(String breed, Instant now) {
+        if (isSurveyCompleteAt(now)) {
+            throw new SurveyRetakeUnavailableException();
+        }
         this.recommendedBreed = breed;
+        this.isCheck = true;
+        this.surveyCompletedAt = now;
+        this.surveyExpiresAt = now.plus(SURVEY_VALIDITY);
     }
 
     public void changeProfileImage(String url) {

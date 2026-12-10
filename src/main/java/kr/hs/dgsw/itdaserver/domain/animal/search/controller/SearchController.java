@@ -65,7 +65,7 @@ public class SearchController {
         return ResponseEntity.ok(result);
     }
 
-    @Operation(summary = "추천 품종 저장")
+    @Operation(summary = "추천 품종 저장", description = "최근 검사 완료 시각부터 30일이 지나기 전에 다시 저장하면 409를 반환합니다.")
     @PostMapping("/animals/recommendation")
     public ResponseEntity<String> saveRecommendedBreed(
             @AuthenticationPrincipal Long userId,
@@ -84,10 +84,10 @@ public class SearchController {
         return ResponseEntity.ok(searchService.getRecommendedAnimals(userId, pageable));
     }
 
-    @Operation(summary = "내 검사 완료 여부 조회", description = "로그인한 사용자의 추천 품종 저장 여부를 반환합니다.")
+    @Operation(summary = "내 검사 완료 여부 조회", description = "현재 검사 결과의 유효 여부와 마지막 완료 시각(UTC)을 반환합니다. 완료 시각을 알 수 없으면 null입니다.")
     @GetMapping("/animals/recommendation/status")
     public ResponseEntity<SurveyStatusResponse> getSurveyStatus(@AuthenticationPrincipal Long userId) {
         return ResponseEntity.ok().cacheControl(CacheControl.noStore())
-                .body(new SurveyStatusResponse(searchService.isSurveyComplete(userId)));
+                .body(searchService.getSurveyStatus(userId));
     }
 }
