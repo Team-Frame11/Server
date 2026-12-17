@@ -79,7 +79,9 @@ public class SecurityConfig {
                         "/actuator/health",
                         "/actuator/prometheus",
                         "/api/animals",
-                        "/api/animals/**"
+                        "/api/animals/**",
+                        "/api/analyses",
+                        "/api/analyses/**"
                 ).permitAll()
                 .requestMatchers("/api/searches/animals/recommendation").authenticated()
                 .requestMatchers(HttpMethod.GET, "/api/searches/animals/recommendation/status").authenticated()
