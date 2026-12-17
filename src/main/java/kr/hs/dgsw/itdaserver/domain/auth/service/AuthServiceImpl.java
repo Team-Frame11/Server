@@ -21,6 +21,8 @@ import java.util.UUID;
 
 @Service
 public class AuthServiceImpl implements AuthService {
+    private static final String TEST_ACCOUNT_EMAIL_DOMAIN = "@example.com";
+
     private final EmailVerificationService emailVerificationService;
     private final UserRepository userRepository;
 
@@ -64,6 +66,7 @@ public class AuthServiceImpl implements AuthService {
     }
 
     @Override
+    @Transactional
     public IssuedTokens login(LoginRequest request) {
         User user = userRepository.findByUsername(request.username())
                 .orElseThrow(() -> new InvalidCredentialsException());
@@ -71,6 +74,9 @@ public class AuthServiceImpl implements AuthService {
         if (!passwordMatches) {
             throw new InvalidCredentialsException();
 
+        }
+        if (user.getEmail().endsWith(TEST_ACCOUNT_EMAIL_DOMAIN)) {
+            user.resetSurveyCheck();
         }
         String jti = UUID.randomUUID().toString();
         String accessToken = jwtProvider.createAccessToken(user.getId(), user.getRole());

@@ -86,6 +86,11 @@ public class User {
         this.surveyExpiresAt = now.plus(SURVEY_VALIDITY);
     }
 
+    // 테스트 계정이 설문을 다시 할 수 있도록 설문 완료 여부를 되돌린다.
+    public void resetSurveyCheck() {
+        this.isCheck = false;
+    }
+
     public void changeProfileImage(String url) {
         this.profileImageUrl = url;
     }
