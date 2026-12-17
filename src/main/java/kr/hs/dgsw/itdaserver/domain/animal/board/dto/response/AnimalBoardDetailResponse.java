@@ -24,7 +24,8 @@ public record AnimalBoardDetailResponse(
         String parvo,
         String corona,
         String canine,
-        Boolean hide
+        Boolean hide,
+        String sourceUrl
 ) {
     private static final String NOT_VACCINATED = "미접종";
 
@@ -50,7 +51,8 @@ public record AnimalBoardDetailResponse(
                 health != null ? health.getParvo() : NOT_VACCINATED,
                 health != null ? health.getCorona() : NOT_VACCINATED,
                 health != null ? health.getCanine() : NOT_VACCINATED,
-                animal.getHide()
+                animal.getHide(),
+                rescue != null ? rescue.getSourceUrl() : null
         );
     }
 }

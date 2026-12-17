@@ -6,6 +6,7 @@ import kr.hs.dgsw.itdaserver.domain.auth.exception.InvalidCredentialsException;
 import kr.hs.dgsw.itdaserver.domain.auth.exception.InvalidTokenException;
 import kr.hs.dgsw.itdaserver.domain.auth.exception.PasswordResetUnavailableException;
 import kr.hs.dgsw.itdaserver.domain.auth.dto.response.MessageResponse;
+import kr.hs.dgsw.itdaserver.domain.user.exception.SurveyRetakeUnavailableException;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -60,8 +61,8 @@ public class GlobalExceptionHandler {
         return ResponseEntity.badRequest().body(new MessageResponse(message));
     }
 
-    @ExceptionHandler(PostReportConflictException.class)
-    public ResponseEntity<MessageResponse> handlePostReportConflict(PostReportConflictException exception) {
+    @ExceptionHandler({PostReportConflictException.class, SurveyRetakeUnavailableException.class})
+    public ResponseEntity<MessageResponse> handleStateConflict(RuntimeException exception) {
         return ResponseEntity.status(HttpStatus.CONFLICT).body(new MessageResponse(exception.getMessage()));
     }
 
